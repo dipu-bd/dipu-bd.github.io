@@ -15,7 +15,8 @@ favicon.svg, 404.html, robots.txt, sitemap.xml
 
 - Content: edit `index.html` directly. Each section is commented (`<!-- HERO -->`, `<!-- SELECTED WORK -->`, ...).
 - Photo: add `assets/photo.jpg` and replace the `SC` text in the `.avatar` div with `<img src="assets/photo.jpg" alt="Sudipto Chandra">`.
-- Resume download: add `assets/Sudipto-Chandra-Resume.pdf` and link it from the hero `.cta-row`.
+- Resume download: replace `assets/Sudipto-Chandra-Resume.pdf` (public copy, phone number removed).
+- Book a call: set `BOOKING_URL` at the top of `assets/main.js` to your Calendly link; the button appears automatically.
 
 ## Preview locally
 

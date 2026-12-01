@@ -1,4 +1,7 @@
 (function () {
+  // Set your Calendly (or other booking) link here to show the "Book a call" buttons.
+  var BOOKING_URL = '';
+
   var root = document.documentElement;
 
   // Theme toggle (remembers choice when storage is available)
@@ -18,9 +21,31 @@
     });
   }
 
+  // Booking buttons stay hidden until BOOKING_URL is set
+  if (BOOKING_URL) {
+    document.querySelectorAll('[data-book-call]').forEach(function (a) {
+      a.href = BOOKING_URL; a.hidden = false;
+    });
+  }
+
   // Footer year
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();
+
+  // Live open-source stats (static numbers stay if a request fails)
+  var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+  document.querySelectorAll('[data-gh-stars]').forEach(function (el) {
+    fetch('https://api.github.com/repos/' + el.getAttribute('data-gh-stars'))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d.stargazers_count === 'number') el.textContent = fmt(d.stargazers_count); })
+      .catch(function () {});
+  });
+  document.querySelectorAll('[data-pub-likes]').forEach(function (el) {
+    fetch('https://pub.dev/api/packages/' + el.getAttribute('data-pub-likes') + '/score')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d.likeCount === 'number') el.textContent = fmt(d.likeCount); })
+      .catch(function () {});
+  });
 
   // Reveal-on-scroll for cards
   if ('IntersectionObserver' in window) {

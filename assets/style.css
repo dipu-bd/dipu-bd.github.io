@@ -192,7 +192,15 @@ h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; }
 }
 .oss-card:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
 .oss-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.oss-top h3 { font-size: 20px; }
+.oss-top h4 { font-size: 18px; margin: 0; letter-spacing: -0.01em; }
+.org { margin-bottom: 40px; }
+.org-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.org-head h3 { font-size: 22px; margin-bottom: 4px; }
+.org-head h3 a { color: var(--text); }
+.org-head p { color: var(--muted); }
+.oss-feature { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+@media (min-width: 860px) { .oss-feature { grid-row: span 2; } }
+.section-head .lead { margin-top: 14px; }
 .badge { font-size: 13px; font-weight: 600; background: var(--bg-alt); border: 1px solid var(--line); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .oss-card p { color: var(--muted); }
 .oss-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
@@ -235,9 +243,16 @@ h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; }
     var(--bg-alt);
   border-top: 1px solid var(--line);
 }
-.contact-inner { text-align: center; max-width: 760px; }
+.contact-inner { text-align: center; max-width: 900px; }
 .contact .lead { margin: 18px auto 0; }
 .cta-center { justify-content: center; }
+.paths { display: grid; gap: 18px; margin-top: 36px; text-align: left; }
+@media (min-width: 720px) { .paths { grid-template-columns: 1fr 1fr; } }
+.path { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); }
+.path .kicker { margin: 0; }
+.path h3 { font-size: 21px; }
+.path p:not(.kicker) { color: var(--muted); flex: 1; }
+.path .btn { align-self: flex-start; margin-top: 6px; }
 .small { margin-top: 18px; color: var(--muted); font-size: 14px; }
 
 /* Footer */
@@ -256,3 +271,4 @@ h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; }
   .nav, .theme-toggle, .hero::before, .cta-row { display: none; }
   .section { padding: 24px 0; }
 }
+[hidden] { display: none !important; }

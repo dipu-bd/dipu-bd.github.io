@@ -1,6 +1,6 @@
 (function () {
   // Set your Calendly (or other booking) link here to show the "Book a call" buttons.
-  var BOOKING_URL = '';
+  var BOOKING_URL = 'https://calendly.com/sudipto-chandra/15min';
 
   var root = document.documentElement;
 

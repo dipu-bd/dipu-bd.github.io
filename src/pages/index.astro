@@ -502,7 +502,9 @@ const ttyLines = [
   @media (prefers-reduced-motion: reduce) { h1 .hl, .head .dot { animation: none; } }
 
   /* Career */
-  .career-head { position: sticky; top: 56px; z-index: 5; background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; align-items: center; gap: 16px; }
+  .career-head { position: sticky; top: 56px; z-index: 5; padding: 12px 0; display: flex; align-items: center; gap: 16px; }
+  /* Full-width frosted strip, matching the site header, so the page wash and grain show through instead of a flat box */
+  .career-head::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: rgba(11, 12, 16, 0.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
   .filters::-webkit-scrollbar { display: none; }
   .filter {

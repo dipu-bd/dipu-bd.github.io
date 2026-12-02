@@ -1,7 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { profile, mailto, branches, orgs, skills, recognition } from '../data/site';
+import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products } from '../data/site';
+
+const fmtK = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K` : String(n));
+const totalDownloads = products.reduce((a, p) => a + p.downloads, 0);
 
 type Proof = { href: string; parts: { strong?: string; text?: string; gh?: string; pub?: string }[]; source: string };
 type Commit = {
@@ -11,7 +14,7 @@ type Commit = {
   text: string;
   href?: string;
   linkLabel?: string;
-  proof?: Proof;
+  proofs?: Proof[];
   ongoing: boolean;
   start: number;
   rank: number;
@@ -41,7 +44,7 @@ if (lncrawl) {
     when: '2017 – now · lncrawl',
     title: lncrawl.name,
     text: 'An open-source app that turns 400+ web sources into e-books. It began as my side project and is now maintained with a community of contributors.',
-    proof: {
+    proofs: [{
       href: lncrawl.url,
       parts: [
         { gh: lncrawl.githubRepo, strong: lncrawl.stars?.toLocaleString('en-US') },
@@ -50,7 +53,7 @@ if (lncrawl) {
         { text: 'contributors' },
       ],
       source: 'GitHub',
-    },
+    }],
     ongoing: true,
     start: 2017,
     rank: 10,
@@ -63,25 +66,50 @@ if (hashlib && bitanon) {
   commits.push({
     branch: 'oss',
     when: 'ongoing · bitanon.dev',
-    title: 'Pure-Dart cryptography libraries',
-    text: 'hashlib, cipherlib and convertlib: hashing, encryption and encoding for Dart and Flutter, published under a verified pub.dev publisher.',
-    proof: {
+    title: 'bitanon.dev: pure-Dart cryptography',
+    text: 'My open-source studio: hashlib, cipherlib and convertlib, a layered security stack for Dart and Flutter, published under a verified pub.dev publisher.',
+    href: '#products',
+    linkLabel: 'See the products',
+    proofs: [{
       href: bitanon.url,
       parts: [{ strong: '160/160' }, { text: 'pub points ·' }, { pub: hashlib.pubPackage, strong: String(hashlib.likes ?? '') }, { text: 'likes on hashlib' }],
       source: 'pub.dev',
-    },
+    }],
     ongoing: true,
     start: 2016,
     rank: 11,
   });
 }
 
+const ghProof = (d: (typeof oss)[number]['data'], label = 'stars'): Proof => ({
+  href: d.url,
+  parts: [{ gh: d.githubRepo, strong: d.stars?.toLocaleString('en-US') }, { text: label === 'stars' ? 'stars' : `stars · ${label}` }],
+  source: 'GitHub',
+});
+
+for (const o of oss.filter((o) => o.data.since)) {
+  commits.push({
+    branch: 'oss',
+    when: o.data.when ?? String(o.data.since),
+    title: o.data.name,
+    text: o.data.description,
+    proofs: [ghProof(o.data)],
+    ongoing: false,
+    start: o.data.since!,
+    rank: 20 + o.data.order,
+  });
+}
+
+const alprbd = oss.find((o) => o.id === 'alprbd');
 commits.push({
   branch: 'research',
   when: '2017 · IEEE ICCIT',
   title: 'License plate recognition for Bangladeshi vehicles',
   text: 'Co-authored research on an automated system that detects and reads Bangladeshi license plates.',
-  proof: { href: recognition.publication.url, parts: [{ text: 'DOI 10.1109/ICCITECHN.2017.8281781' }], source: 'IEEE Xplore' },
+  proofs: [
+    { href: recognition.publication.url, parts: [{ text: 'DOI 10.1109/ICCITECHN.2017.8281781' }], source: 'IEEE Xplore' },
+    ...(alprbd ? [ghProof(alprbd.data, 'code on GitHub')] : []),
+  ],
   ongoing: false,
   start: 2017,
   rank: 99,
@@ -150,23 +178,61 @@ const usedBranches = branches.filter((b) => commits.some((c) => c.branch === b.i
             <p class="meta"><span class="ref">{label[c.branch] ?? c.branch}</span><span>{c.when}</span></p>
             <h3>{c.href ? <a href={c.href}>{c.title}</a> : c.title}</h3>
             <p class="text">{c.text}</p>
-            {c.proof && (
-              <a class="proof" href={c.proof.href} target="_blank" rel="noopener">
-                {c.proof.parts.map((p) =>
+            {c.proofs?.map((proof) => (
+              <a class="proof" href={proof.href} target="_blank" rel="noopener">
+                {proof.parts.map((p) =>
                   p.strong !== undefined ? (
                     <b data-gh-stars={p.gh} data-pub-likes={p.pub}>{p.strong}</b>
                   ) : (
                     <span>{p.text}</span>
                   ),
                 )}
-                <span class="src">verify on {c.proof.source} ↗</span>
+                <span class="src">verify on {proof.source} ↗</span>
               </a>
-            )}
+            ))}
             {c.href && <a class="more mono" href={c.href}>{c.linkLabel} →</a>}
           </div>
         </li>
       ))}
     </ol>
+  </section>
+
+  <!-- ============ PRODUCTS (bitanon.dev) ============ -->
+  <section id="products" class="products wrap" aria-labelledby="products-title">
+    <p class="label">Products · bitanon.dev</p>
+    <div class="prod-head">
+      <div>
+        <h2 id="products-title">{bitanonSite.tagline}</h2>
+        <p class="lead">{bitanonSite.intro}</p>
+      </div>
+      <a class="proof total" href="https://pub.dev/publishers/bitanon.dev/packages" target="_blank" rel="noopener">
+        <b data-pub-total>{fmtK(totalDownloads)}</b><span>downloads in the last 30 days</span>
+        <span class="src">verify on pub.dev ↗</span>
+      </a>
+    </div>
+    <ol class="stack">
+      {products.map((p) => (
+        <li class="layer">
+          <div class="layer-top">
+            <h3><a href={p.url} target="_blank" rel="noopener">{p.name}</a></h3>
+            <span class="mono muted">{p.builtOn ? `built on ${p.builtOn}` : 'zero dependencies'}</span>
+          </div>
+          <p class="text">{p.description}</p>
+          <div class="nums">
+            <a class="proof" href={`https://pub.dev/packages/${p.pkg}`} target="_blank" rel="noopener">
+              <b data-pub-downloads={p.pkg}>{fmtK(p.downloads)}</b><span>downloads / 30 days</span><span class="src">pub.dev ↗</span>
+            </a>
+            <a class="proof" href={`https://github.com/${p.repo}`} target="_blank" rel="noopener">
+              <b data-gh-stars={p.repo}>{p.stars}</b><span>stars</span><span class="src">GitHub ↗</span>
+            </a>
+            <a class="proof" href={`${p.url}benchmarks/`} target="_blank" rel="noopener">
+              <b>{p.speedup}</b><span>faster, median of {p.benchmarks} benchmarks</span><span class="src">benchmarks ↗</span>
+            </a>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <a class="btn" href={bitanonSite.url} target="_blank" rel="noopener">Visit bitanon.dev ↗</a>
   </section>
 
   <!-- ============ ABOUT ============ -->
@@ -291,6 +357,24 @@ const usedBranches = branches.filter((b) => commits.some((c) => c.branch === b.i
   .diff div { padding: 5px 12px; }
   .diff .del { background: rgba(255, 120, 120, 0.07); color: #ff9a9a; }
   .diff .add { background: rgba(94, 230, 168, 0.08); color: var(--ok); }
+
+  /* Products */
+  .products { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }
+  .prod-head { display: grid; gap: 20px; margin: 14px 0 24px; }
+  @media (min-width: 900px) { .prod-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; } }
+  .products h2 { font-size: clamp(30px, 4.6vw, 52px); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 14px; max-width: 18ch; }
+  .proof.total b { font-size: 28px; }
+  .stack { display: grid; gap: 0; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .layer { padding: 18px clamp(16px, 2.4vw, 24px) 20px; background: var(--panel); border-top: 1px solid var(--line); }
+  .layer:first-child { border-top: 0; }
+  .layer:nth-child(2) { background: #0f1117; }
+  .layer:nth-child(3) { background: #0d0f14; }
+  .layer-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+  .layer h3 { font-size: clamp(22px, 2.6vw, 28px); }
+  .layer h3 a:hover { color: var(--accent); }
+  .layer-top span { font-size: 12.5px; }
+  .layer .text { margin-top: 6px; }
+  .nums { display: flex; flex-wrap: wrap; }
 
   /* About */
   .about { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }

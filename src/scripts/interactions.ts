@@ -23,3 +23,27 @@ document.querySelectorAll<HTMLElement>('[data-pub-likes]').forEach((el) => {
     })
     .catch(() => {});
 });
+
+/* pub.dev 30-day downloads: <b data-pub-downloads="hashlib">66.1K</b>; [data-pub-total] shows the sum */
+const compact = (n: number) =>
+  n >= 1000 ? `${(n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K` : String(n);
+const dlEls = [...document.querySelectorAll<HTMLElement>('[data-pub-downloads]')];
+const pkgs = [...new Set(dlEls.map((el) => el.dataset.pubDownloads!))];
+Promise.all(
+  pkgs.map((pkg) =>
+    fetch(`https://pub.dev/api/packages/${pkg}/score`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => (d && typeof d.downloadCount30Days === 'number' ? ([pkg, d.downloadCount30Days] as const) : null))
+      .catch(() => null),
+  ),
+).then((results) => {
+  const got = new Map(results.filter((r): r is readonly [string, number] => r !== null));
+  dlEls.forEach((el) => {
+    const n = got.get(el.dataset.pubDownloads!);
+    if (n !== undefined) el.textContent = compact(n);
+  });
+  if (got.size === pkgs.length && pkgs.length > 0) {
+    const total = [...got.values()].reduce((a, b) => a + b, 0);
+    document.querySelectorAll<HTMLElement>('[data-pub-total]').forEach((el) => (el.textContent = compact(total)));
+  }
+});

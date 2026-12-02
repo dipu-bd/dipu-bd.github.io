@@ -6,5 +6,7 @@ description: Windows desktop app that streamlines competitive-programming practi
 tags: [C#, .NET, WinForms]
 githubRepo: dipu-bd/UVA-Arena
 stars: 53
+since: 2014
+when: 2014 – 2021
 order: 1
 ---

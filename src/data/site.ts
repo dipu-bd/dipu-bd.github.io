@@ -153,6 +153,8 @@ export const recognition = {
     { place: '11th', event: 'SUB IUPC 2016' },
     { place: '12th', event: 'RUET NCPC 2015' },
   ],
+  /** Team history from contest registration emails; no onsite count claimed */
+  icpcSeasons: 'Represented SUST at the ICPC Dhaka Regional, 2013–2016',
   problemsSolved: '2,000+',
   publication: {
     title: 'An Automated System to Detect and Recognize Vehicle License Plates of Bangladesh',

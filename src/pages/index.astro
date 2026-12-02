@@ -52,10 +52,7 @@ const arrow = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d
         <div class="ring">
           <div class="avatar">
             {profile.photo ? (
-              <picture>
-                <source srcset={profile.photo.replace(/\.jpe?g$/, '.webp')} type="image/webp" />
-                <img src={profile.photo} alt={`Portrait of ${profile.name}`} width="160" height="160" fetchpriority="high" />
-              </picture>
+              <img src={profile.photo} alt={`Portrait of ${profile.name}`} width="160" height="160" fetchpriority="high" />
             ) : <span>SC</span>}
           </div>
         </div>

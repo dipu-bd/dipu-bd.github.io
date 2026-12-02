@@ -22,7 +22,7 @@ TigerIT’s flagship product is a national biometric identification platform tha
 
 ## What I built
 
-- **Core platform components** in Java, C++ and Spring Cloud.
+- **Core platform components** in Java, C++ and Spring Cloud, including the configuration management, audit trail and gateway authentication modules.
 - A **custom distributed system** that cut identification time by **40%** and errors by **30%**.
 - **S3-based storage workflows** on AWS, using Python services for reliable, large-scale data processing.
 - An **internal web portal** in Vue and **two Flutter mobile apps**, with full end-to-end ownership.

@@ -137,12 +137,13 @@ export const products = [
 ];
 
 export const skills = [
-  { group: 'Frontend', items: ['React', 'Next.js', 'TypeScript', 'Material UI', 'Web performance', 'Core Web Vitals'] },
+  { group: 'Frontend', items: ['React', 'Next.js', 'Vue', 'TypeScript', 'Material UI', 'Web performance', 'Core Web Vitals'] },
   { group: 'Backend', items: ['Node.js', 'Express', 'Nest.js', 'FastAPI', 'Spring Boot'] },
   { group: 'Architecture', items: ['Scalable UI systems', 'Microservices', 'Event-driven systems', 'WebRTC / P2P streaming'] },
   { group: 'Cloud & DevOps', items: ['AWS', 'Azure', 'Docker', 'Kubernetes', 'Jenkins', 'GitLab CI'] },
   { group: 'Data', items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis'] },
-  { group: 'Languages & AI tooling', items: ['TypeScript', 'Python', 'Java', 'C++', 'Claude Code', 'MCP'] },
+  { group: 'Mobile', items: ['Flutter', 'Dart'] },
+  { group: 'Languages & AI tooling', items: ['TypeScript', 'Python', 'Dart', 'Java', 'C++', 'Claude Code', 'MCP'] },
 ];
 
 export const recognition = {

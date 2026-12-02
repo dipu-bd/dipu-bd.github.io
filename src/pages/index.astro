@@ -18,10 +18,21 @@ type Commit = {
   ongoing: boolean;
   start: number;
   rank: number;
+  level?: number;
+  promo?: boolean;
+  /** Graph lane: 0 main, 1 jobs, 2 open source */
+  lane?: number;
+  /** Short date for the collapsed row */
+  short?: string;
+  role?: string;
+  chip?: { gh?: string; pub?: string; strong?: string; text: string };
+  tag?: string;
+  bullets?: string[];
 };
 
 const work = (await getCollection('work')).filter((w) => w.data.featured);
 const oss = await getCollection('oss');
+const experience = await getCollection('experience');
 const firstYear = (s: string) => Number(s.match(/\d{4}/)?.[0] ?? 0);
 const isOngoing = (s: string) => /now|present/i.test(s);
 
@@ -35,7 +46,37 @@ const commits: Commit[] = work.map((w) => ({
   ongoing: isOngoing(w.data.period),
   start: firstYear(w.data.period),
   rank: w.data.order,
+  level: w.data.level,
+  lane: 1,
+  role: w.data.role,
+  bullets: w.data.commits?.map((sc) => sc.title),
 }));
+
+// Promotions: each later role with a note becomes its own commit on the company's lane
+for (const job of experience) {
+  const { branch, roles } = job.data;
+  if (!branch) continue;
+  roles.forEach((r, i) => {
+    const prev = roles[i + 1];
+    if (!prev || !r.note) return;
+    const since = r.period.split('–')[0].trim();
+    commits.push({
+      branch,
+      when: `${since} · promotion`,
+      short: since,
+      title: r.title,
+      text: r.note,
+      role: `from ${prev.title}`,
+      tag: `v${roles.length - i}`,
+      lane: 1,
+      ongoing: false,
+      start: firstYear(since),
+      rank: 0,
+      level: 1,
+      promo: true,
+    });
+  });
+}
 
 const lncrawl = oss.find((o) => o.id === 'lightnovel-crawler')?.data;
 if (lncrawl) {
@@ -43,6 +84,8 @@ if (lncrawl) {
     branch: 'oss',
     when: '2017 – now · lncrawl',
     title: lncrawl.name,
+    lane: 2,
+    chip: { gh: lncrawl.githubRepo, strong: lncrawl.stars?.toLocaleString('en-US'), text: 'stars · 480+ contributors' },
     text: 'An open-source web scraping and e-book generation tool in Python. It began as my side project and is now maintained with a community of contributors.',
     proofs: [{
       href: lncrawl.url,
@@ -67,6 +110,9 @@ if (hashlib && bitanon) {
     branch: 'oss',
     when: 'ongoing · bitanon.dev',
     title: 'bitanon.dev: pure-Dart cryptography',
+    lane: 2,
+    short: 'ongoing',
+    chip: { strong: '160/160', text: 'pub points' },
     text: 'My open-source studio: hashlib, cipherlib and convertlib, a layered security stack for Dart and Flutter, published under a verified pub.dev publisher.',
     href: '#products',
     linkLabel: 'See the products',
@@ -93,6 +139,8 @@ for (const o of oss.filter((o) => o.data.since)) {
     when: o.data.when ?? String(o.data.since),
     title: o.data.name,
     text: o.data.description,
+    lane: 2,
+    chip: { gh: o.data.githubRepo, strong: o.data.stars?.toLocaleString('en-US'), text: 'stars' },
     proofs: [ghProof(o.data)],
     ongoing: false,
     start: o.data.since!,
@@ -105,6 +153,8 @@ commits.push({
   branch: 'research',
   when: '2017 · IEEE ICCIT',
   title: 'License plate recognition for Bangladeshi vehicles',
+  lane: 0,
+  role: 'IEEE ICCIT 2017',
   text: 'Co-authored research on an automated system that detects and reads Bangladeshi license plates.',
   proofs: [
     { href: recognition.publication.url, parts: [{ text: 'DOI 10.1109/ICCITECHN.2017.8281781' }], source: 'IEEE Xplore' },
@@ -116,6 +166,23 @@ commits.push({
 });
 
 commits.sort((a, b) => Number(b.ongoing) - Number(a.ongoing) || b.start - a.start || a.rank - b.rank);
+
+/* Short, stable commit hashes so the log reads like `git log --oneline` */
+const hash = (s: string) => {
+  let h = 2166136261;
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return (h >>> 0).toString(16).padStart(8, '0').slice(0, 7);
+};
+for (const c of commits) c.short ??= `${c.start}${c.ongoing ? ' –' : ''}`;
+
+/* Timeline: commits grouped under a year ("now" for ongoing work) */
+const years: { key: string; items: Commit[] }[] = [];
+for (const c of commits) {
+  const key = c.ongoing ? 'now' : String(c.start);
+  const g = years[years.length - 1];
+  if (g && g.key === key) g.items.push(c);
+  else years.push({ key, items: [c] });
+}
 
 const color = Object.fromEntries(branches.map((b) => [b.id, b.color]));
 const label = Object.fromEntries(branches.map((b) => [b.id, b.label]));
@@ -132,7 +199,7 @@ const ttyLines = [
   { c: 'var(--muted)', t: '$ git log --graph --oneline' },
   { c: 'var(--accent)', t: '* (HEAD) merge: your team <- sudipto' },
   ...commits
-    .filter((c) => c.branch !== 'research')
+    .filter((c) => c.branch !== 'research' && c.short !== '')
     .slice(0, 7)
     .map((c) => ({ c: color[c.branch] ?? 'var(--muted)', t: `| * ${pad(c.branch, 11)}${short(c.title.replace(/^group\.one /, ''), 24)}` })),
   { c: 'var(--muted)', t: '* initial commit (2017)' },
@@ -175,47 +242,54 @@ const ttyLines = [
       </div>
     </div>
 
-    <ol class="log">
-      <li class="commit head" style="--c: var(--accent)">
-        <div class="rail" aria-hidden="true"><span class="dot main"></span></div>
-        <div class="body">
-          <p class="meta"><span class="ref">HEAD → hire-me</span><span>today</span></p>
-          <h3>merge: your team ← sudipto</h3>
-          <div class="diff mono" aria-label="Status change">
-            <div class="del">- status: heads-down</div>
-            <div class="add">+ status: available</div>
-            <div class="add">+ open_to: full-time, contract, relocation</div>
-          </div>
-        </div>
-      </li>
-      {commits.map((c, i) => (
-        <li class="commit" data-branch={c.branch} style={`--c:${color[c.branch] ?? 'var(--muted)'}`}>
-          <div class="rail" aria-hidden="true">
-            <span class="lane"></span>
-            {(i === 0 || commits[i - 1].branch !== c.branch) && <span class="fork"></span>}
-            <span class="dot"></span>
-          </div>
-          <div class="body">
-            <p class="meta"><span class="ref">{label[c.branch] ?? c.branch}</span><span>{c.when}</span></p>
-            <h3>{c.href ? <a href={c.href}>{c.title}</a> : c.title}</h3>
-            <p class="text">{c.text}</p>
-            {c.proofs?.map((proof) => (
-              <a class="proof" href={proof.href} target="_blank" rel="noopener">
-                {proof.parts.map((p) =>
-                  p.strong !== undefined ? (
-                    <b data-gh-stars={p.gh} data-pub-likes={p.pub}>{p.strong}</b>
-                  ) : (
-                    <span>{p.text}</span>
-                  ),
+    <div class="tl" data-tl>
+      <div class="yr head-yr">
+        <p class="y">today</p>
+        <ol class="items">
+          <li class="it head" style="--c: var(--accent)">
+            <p class="m"><span class="ref">HEAD → hire-me</span></p>
+            <h3>merge: your team ← sudipto</h3>
+            <div class="diff mono" aria-label="Status change">
+              <div class="del">- status: heads-down</div>
+              <div class="add">+ status: available</div>
+              <div class="add">+ open_to: full-time, contract, relocation</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+      {years.map((g) => (
+        <div class:list={['yr', { now: g.key === 'now' }]} data-yr>
+          <p class="y">{g.key}</p>
+          <ol class="items">
+            {g.items.map((c) => (
+              <li class:list={['it', { promo: c.promo, small: !c.text || (c.lane === 2 && !c.ongoing && !c.href) }]} data-branch={c.branch} style={`--c:${color[c.branch] ?? 'var(--muted)'}`}>
+                <p class="m">
+                  {c.promo && <span class="tag">▲ promoted</span>}
+                  <span class="ref">{label[c.branch] ?? c.branch}</span>
+                  {c.role && !c.promo && <span class="role">{c.role.split(' → ')[0]}</span>}
+                  {c.promo && c.short && <span class="when">{c.short}</span>}
+                </p>
+                <h3>{c.href && !c.href.startsWith('#') ? <a href={c.href}>{c.title}</a> : c.title}</h3>
+                {c.promo && c.role && <p class="from mono">{c.role}</p>}
+                {!(c.lane === 2 && !c.ongoing) && <p class="text">{c.text}</p>}
+                {c.bullets && <ul class="bul">{c.bullets.map((b) => <li>{b}</li>)}</ul>}
+                {(c.proofs?.length || c.href) && (
+                  <p class="links mono">
+                    {c.proofs?.map((proof) => (
+                      <a href={proof.href} target="_blank" rel="noopener">
+                        {proof.parts.map((p) => (p.strong !== undefined ? <b data-gh-stars={p.gh} data-pub-likes={p.pub}>{p.strong}</b> : <span> {p.text} </span>))}
+                        <span class="src">↗</span>
+                      </a>
+                    ))}
+                    {c.href && <a class="go" href={c.href}>{c.href.startsWith('#') ? c.linkLabel : 'Read case study'} →</a>}
+                  </p>
                 )}
-                <span class="src">verify on {proof.source} ↗</span>
-              </a>
+              </li>
             ))}
-            {c.href && <a class="more mono" href={c.href}>{c.linkLabel} →</a>}
-          </div>
-        </li>
+          </ol>
+        </div>
       ))}
-    </ol>
+    </div>
   </section>
 
   <!-- ============ PRODUCTS (bitanon.dev) ============ -->
@@ -318,10 +392,10 @@ const ttyLines = [
 <script>
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Career log draws itself in as it scrolls into view */
-  const commitsEls = [...document.querySelectorAll<HTMLElement>('.log .commit')];
-  if (!reduceMotion && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('draw');
+  /* Career timeline: the rail draws down and entries fade in as they scroll into view */
+  const tl = document.querySelector<HTMLElement>('[data-tl]');
+  if (tl && !reduceMotion && 'IntersectionObserver' in window) {
+    tl.classList.add('draw');
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -331,9 +405,9 @@ const ttyLines = [
           }
         }
       },
-      { rootMargin: '0px 0px -10% 0px' },
+      { rootMargin: '0px 0px -12% 0px' },
     );
-    commitsEls.forEach((el) => io.observe(el));
+    tl.querySelectorAll('.yr').forEach((el) => io.observe(el));
   }
 
   /* Hero terminal types out its lines once; the full text is already there without JS */
@@ -366,12 +440,13 @@ const ttyLines = [
   }
 
   const buttons = document.querySelectorAll<HTMLButtonElement>('.filter');
-  const items = document.querySelectorAll<HTMLElement>('.commit[data-branch]');
+  const items = document.querySelectorAll<HTMLElement>('.it[data-branch]');
   buttons.forEach((btn) =>
     btn.addEventListener('click', () => {
       const f = btn.dataset.filter;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       items.forEach((el) => (el.hidden = f !== 'all' && el.dataset.branch !== f));
+      document.querySelectorAll<HTMLElement>('[data-yr]').forEach((y) => (y.hidden = !y.querySelector('.it:not([hidden])')));
     }),
   );
 </script>
@@ -414,19 +489,9 @@ const ttyLines = [
   .tty { margin: 0; padding: 12px 14px; font: 12px/1.7 var(--font-mono); color: var(--text-2); white-space: pre; overflow-x: auto; }
   .tty :global(.caret) { display: inline-block; width: 7px; height: 14px; background: var(--ok); vertical-align: -2px; margin-left: 1px; }
 
-  /* Draw-in (only when JS runs and motion is allowed) */
-  :global(html.draw) .log .commit .lane { transform: scaleY(0); transform-origin: top; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  :global(html.draw) .log .commit .fork { clip-path: inset(0 100% 0 0); transition: clip-path 0.4s ease 0.1s; }
-  :global(html.draw) .log .commit .dot { transform: scale(0); transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 0.25s; }
-  :global(html.draw) .log .commit .body { opacity: 0.2; transform: translateX(14px); transition: opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s; }
-  :global(html.draw) .log .commit:global(.in) .lane { transform: scaleY(1); }
-  :global(html.draw) .log .commit:global(.in) .fork { clip-path: inset(0 0 0 0); }
-  :global(html.draw) .log .commit:global(.in) .dot { transform: scale(1); }
-  :global(html.draw) .log .commit:global(.in) .body { opacity: 1; transform: none; }
-  .head .dot { animation: ping 2.2s ease-out infinite; }
   @keyframes ping {
-    0% { box-shadow: 0 0 0 2px var(--c), 0 0 0 2px rgba(255, 122, 89, 0.55); }
-    80%, 100% { box-shadow: 0 0 0 2px var(--c), 0 0 0 14px rgba(255, 122, 89, 0); }
+    0% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 3px rgba(255, 122, 89, 0.55); }
+    80%, 100% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 14px rgba(255, 122, 89, 0); }
   }
   @media (prefers-reduced-motion: reduce) { h1 .hl, .head .dot { animation: none; } }
 
@@ -442,27 +507,51 @@ const ttyLines = [
   .filter i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 7px; }
   .filter[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
 
-  .log { padding: 8px 0 clamp(48px, 7vw, 80px); }
-  .commit { display: grid; grid-template-columns: 56px minmax(0, 1fr); }
-  .rail { position: relative; }
-  .rail::before { content: ''; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: var(--rail); }
-  .lane { position: absolute; left: 34px; top: 0; bottom: 0; width: 2px; background: var(--c); }
-  .fork { position: absolute; left: 15px; top: 0; width: 21px; height: 22px; border-top: 2px solid var(--c); border-right: 2px solid var(--c); border-top-right-radius: 12px; }
-  .commit:first-child .rail::before { top: 28px; }
-  .dot { position: absolute; top: 24px; left: 28px; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 3px solid var(--bg); box-shadow: 0 0 0 2px var(--c); }
-  .dot.main { left: 8px; }
-  .body { padding: 18px 0 22px; border-bottom: 1px solid var(--line); }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: 12px/1.6 var(--font-mono); color: var(--muted); }
-  .commit h3 { font-size: clamp(19px, 2.2vw, 24px); margin: 8px 0 6px; }
-  .head h3 { font-size: clamp(24px, 3vw, 32px); }
-  .commit h3 a:hover { color: var(--c); }
-  .text { color: var(--text-2); max-width: 64ch; }
-  .more { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--c); }
-  .more:hover { text-decoration: underline; }
+  /* Career timeline (year rail) */
+  .tl { padding: 20px 0 clamp(48px, 7vw, 80px); }
+  .yr { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 0 16px; }
+  @media (min-width: 900px) { .yr { grid-template-columns: 120px minmax(0, 1fr); gap: 0 28px; } }
+  .y { font: 800 22px/1 var(--font-display); letter-spacing: -0.03em; color: var(--line-strong); padding-top: 4px; text-align: right; }
+  @media (min-width: 900px) { .y { font-size: 34px; position: sticky; top: 130px; align-self: start; } }
+  .head-yr .y { font: 500 12px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-top: 8px; }
+  .yr.now .y { background: linear-gradient(180deg, #ff7a59, #c792ea); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .items { position: relative; border-left: 2px solid var(--line); padding: 0 0 28px 22px; display: grid; gap: 22px; }
+  .it { position: relative; max-width: 680px; }
+  .it::before { content: ''; position: absolute; left: -30px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--c); box-sizing: border-box; }
+  .it.head::before { background: var(--c); animation: ping 2.2s ease-out infinite; }
+  .it.promo::before { left: -31px; width: 16px; height: 16px; border: 0; background: linear-gradient(135deg, #ff7a59, #c792ea); box-shadow: 0 0 0 3px var(--bg); }
+  .m { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .role { display: inline-block; padding: 1px 9px; border-radius: 6px; border: 1px solid var(--line-strong); color: var(--text-2); font: 500 11.5px/1.6 var(--font-mono); }
+  .tag { display: inline-block; padding: 1px 9px; border-radius: 6px; color: #111; background: linear-gradient(90deg, #ff7a59, #c792ea); font: 600 11.5px/1.6 var(--font-mono); }
+  .when { font: 12px var(--font-mono); color: var(--muted); }
+  .it h3 { font: 600 17px/1.3 var(--font-sans); letter-spacing: 0; }
+  .it h3 a:hover { color: var(--c); }
+  .it.head h3 { font: 800 clamp(22px, 3vw, 28px)/1.15 var(--font-display); letter-spacing: -0.02em; }
+  .it.promo h3 { font: 800 clamp(20px, 2.6vw, 24px)/1.15 var(--font-display); letter-spacing: -0.02em; background: linear-gradient(90deg, #ff7a59, #c792ea); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; }
+  .from { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .text { color: var(--text-2); font-size: 15px; margin-top: 4px; }
+  .bul { margin-top: 8px; display: grid; gap: 3px; }
+  .bul li { position: relative; padding-left: 16px; color: var(--text-2); font-size: 14px; }
+  .bul li::before { content: '+'; position: absolute; left: 0; color: var(--c); font-family: var(--font-mono); }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .links a { transition: color 0.2s; }
+  .links a:hover { color: var(--text); }
+  .links b { color: var(--text); font-weight: 600; }
+  .links .src { color: var(--ok); }
+  .links .go { color: var(--c); }
+  .it.small h3 { font-size: 15px; }
+  .it.small .links { margin-top: 2px; }
   .diff { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 13px; max-width: 640px; }
   .diff div { padding: 5px 12px; }
   .diff .del { background: rgba(255, 120, 120, 0.07); color: #ff9a9a; }
   .diff .add { background: rgba(94, 230, 168, 0.08); color: var(--ok); }
+
+  /* Draw-in (JS + motion only): the rail grows down, then entries fade in */
+  .tl:global(.draw) .items { border-left-color: transparent; }
+  .tl:global(.draw) .items::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; width: 2px; background: var(--line); transform: scaleY(0); transform-origin: top; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tl:global(.draw) .yr:global(.in) .items::before { transform: scaleY(1); }
+  .tl:global(.draw) .it { opacity: 0; transform: translateX(10px); transition: opacity 0.5s ease 0.25s, transform 0.5s ease 0.25s; }
+  .tl:global(.draw) .yr:global(.in) .it { opacity: 1; transform: none; }
 
   /* Products */
   .products { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }

@@ -1,7 +1,7 @@
 ---
 title: 'saipm: build & release system'
 summary: An NPM-style package manager and CI/CD tool that unified 15+ C++, Android, iOS and Web projects and cut deployments from days to hours.
-company: Smarter AI (acquired by Geotab)
+company: Smarter AI
 role: Build & Release Engineer
 period: 2022 – 2024
 sector: Developer platform

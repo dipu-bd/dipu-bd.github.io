@@ -37,8 +37,6 @@ export const shippedAt = [
   'group.one',
   'Smarter AI · Geotab',
   'TigerIT',
-  'United Commercial Bank',
-  'ONE Bank',
   'AlgoMatrix',
 ];
 

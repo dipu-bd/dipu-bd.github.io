@@ -253,7 +253,10 @@ const ttyLines = [
         </li>
       ))}
     </ol>
-    <a class="btn" href={bitanonSite.url} target="_blank" rel="noopener">Visit bitanon.dev ↗</a>
+    <div class="prod-cta">
+      <a class="btn" href={bitanonSite.url} target="_blank" rel="noopener">Visit bitanon.dev ↗</a>
+      <a class="sponsor mono" href={bitanonSite.sponsorUrl} target="_blank" rel="noopener">♥ Sponsor this work</a>
+    </div>
   </section>
 
   <!-- ============ ABOUT ============ -->
@@ -468,6 +471,9 @@ const ttyLines = [
   .products h2 { font-size: clamp(30px, 4.6vw, 52px); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 14px; max-width: 18ch; }
   .proof.total b { font-size: 28px; }
   .stack { display: grid; gap: 0; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .prod-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+  .sponsor { font-size: 13px; color: var(--muted); transition: color 0.2s; }
+  .sponsor:hover { color: #f0a3c4; }
   .layer { padding: 18px clamp(16px, 2.4vw, 24px) 20px; background: var(--panel); border-top: 1px solid var(--line); }
   .layer:first-child { border-top: 0; }
   .layer:nth-child(2) { background: #0f1117; }

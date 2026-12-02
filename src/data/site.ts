@@ -90,6 +90,8 @@ export const bitanonSite = {
   intro:
     'My open-source studio. Focused Dart libraries, checked against the specs, benchmarked in the open, and maintained for the long run.',
   benchmarksUrl: 'https://bitanon.dev/benchmarks/',
+  /** Optional one-off support for the open-source work */
+  sponsorUrl: 'https://paypal.me/bitan0n',
 };
 
 export const products = [

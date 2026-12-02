@@ -18,7 +18,7 @@ Smarter AI shipped across C++ libraries, Android, iOS and Web, and every project
 
 ## What I built
 
-- **saipm**, a Python-based build and dependency manager that works like NPM for every one of those platforms.
+- **saipm**, a Python-based build and dependency manager that works like NPM for every one of those platforms, including Linux and Raspberry Pi builds.
 - **Jenkins-driven CI/CD** that enforces the same integration process for every project.
 - Documentation of the build system across all supported platforms, with complete release notes for every release.
 

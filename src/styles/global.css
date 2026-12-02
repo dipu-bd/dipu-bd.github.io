@@ -142,7 +142,7 @@ body::before {
     radial-gradient(38% 42% at 22% 30%, var(--glow-1), transparent 70%),
     radial-gradient(40% 45% at 78% 22%, var(--glow-2), transparent 70%),
     radial-gradient(45% 40% at 55% 70%, var(--glow-3), transparent 70%);
-  animation: glow-drift 12s ease-in-out infinite alternate;
+  animation: glow-drift 14s ease-in-out infinite alternate;
   will-change: transform;
 }
 @keyframes glow-drift {

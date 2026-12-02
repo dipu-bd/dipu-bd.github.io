@@ -41,10 +41,10 @@ body {
    Two fixed layers behind everything; static (no animation) to stay cheap on mobile. */
 body::before,
 body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-body::before { background: linear-gradient(180deg, rgba(199, 146, 234, 0.09), rgba(255, 122, 89, 0.04) 30%, transparent 60%); }
+body::before { background: linear-gradient(180deg, rgba(199, 146, 234, 0.05), rgba(255, 122, 89, 0.022) 30%, transparent 60%); }
 body::after {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px;
-  opacity: 0.045;
+  opacity: 0.03;
 }
 
 img { max-width: 100%; display: block; }

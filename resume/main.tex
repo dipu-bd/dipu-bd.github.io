@@ -1,0 +1,186 @@
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter} % Industry-standard, ATS-safe serif font
+\usepackage[margin=0.6in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{needspace}
+
+% Hyperlink styling
+\definecolor{linkblue}{HTML}{1A5276}
+\hypersetup{
+    colorlinks=true,
+    urlcolor=linkblue,
+    linkcolor=linkblue
+}
+
+% Remove page numbers
+\pagestyle{empty}
+
+% Section formatting
+\titleformat{\section}
+    {\vspace{2pt}\large\bfseries\scshape}
+    {}{0em}{}[\vspace{1pt}\titlerule\vspace{2pt}]
+\titlespacing{\section}{0pt}{9pt}{5pt}
+
+% Tight list settings
+\setlist[itemize]{leftmargin=1.3em, topsep=0pt, itemsep=2pt, parsep=0pt, label=\textbullet}
+
+% Custom commands
+% #1 title, #2 company, #3 location, #4 dates
+\newcommand{\role}[4]{%
+    \needspace{4\baselineskip}%
+    \noindent\textbf{#1} \hfill \textbf{#4}\\
+    \textit{#2, #3}\\
+    [-8pt]
+}
+
+\newcommand{\linkedproject}[3]{%
+    \needspace{4\baselineskip}%
+    \noindent\textbf{#1} \hfill \textit{#3}\\
+    \href{https://#2}{#2}\\
+    [-8pt]
+}
+
+\newcommand{\project}[3]{%
+    \needspace{4\baselineskip}%
+    \noindent\textbf{#1} \hfill \textit{#3}\\
+    \textit{#2}\\
+    [-8pt]
+}
+
+\begin{document}
+
+%==================== HEADER ====================
+\begin{center}
+    {\LARGE \textbf{Sudipto Chandra}}\\[2pt]
+    {\normalsize Senior Software Engineer}\\[2pt]
+    \small
+    Dubai, UAE (open for relocation)
+    \quad \textbar \quad
+    \href{mailto:dipu.sudipta@gmail.com}{dipu.sudipta@gmail.com}
+    \quad \textbar \quad
+    \href{https://linkedin.com/in/sudiptochandra}{linkedin.com/in/sudiptochandra}
+\end{center}
+
+%==================== SUMMARY ====================
+\section{Summary}
+\noindent
+Senior Full-Stack Engineer with 9+ years of experience building large-scale web applications, real-time systems, and developer platforms. Specialized in React, TypeScript, frontend architecture, and performance optimization, with strong backend expertise across Node.js, Python, and Spring Boot. Delivered products serving millions of users, including group.one's Website Builder (2M+ customers), WebRTC based video player dashboard powering Smarter AI dashcam fleet, national biometric identity systems, and bank-grade KYC solutions. An active open-source maintainer with 2,900+ GitHub stars and published packages with 100k+ downloads. Avid reader and traveler.
+
+%==================== SKILLS ====================
+\section{Skills}
+\noindent
+\textbf{Systems \& Architecture:} Scalable UI Systems, Microservices, Event-Driven Systems, P2P Streaming (WebRTC), Automated Infrastructure (CI/CD) \\
+\textbf{Languages:} TypeScript, Python, Java, C++ \\
+\textbf{Frontend:} React, Next.js, Material UI \\
+\textbf{Backend:} Node.js, Express, Nest.js, FastAPI, Spring Boot \\
+\textbf{Databases:} PostgreSQL, MySQL, MongoDB, Redis \\
+\textbf{Cloud \& Infrastructure:} AWS, Azure, Docker, Kubernetes, Jenkins
+
+%==================== EXPERIENCE ====================
+\section{Experience}
+
+\role{Senior Software Engineer}{group.one (one.com)}{Dubai, UAE}{May 2024 -- Present}
+\begin{itemize}
+    \item Cut page load times by 30\% and improved Core Web Vitals by introducing lazy loading for images and videos.
+    \item Delivered 25+ customer-facing features, most notably Rewrite with AI, the Onboarding dashboard, and reusable UI components such as image sliders, floating action buttons.
+    \item Designed and shipped Blog management for the Website Builder, onboarding 30,000+ customers within a year.
+    \item Improved Gitlab CI/CD and Kubernetes deployments, reducing the deployment time from 30 minutes to 5 minutes.
+    \item Adopted AI-assisted development tools (Claude Code) into the daily workflow to accelerate feature delivery, generate unit tests, and draft technical documentation.
+\end{itemize}
+
+\vspace{14pt}
+
+\role{Senior Software Engineer}{Smarter AI}{Dubai, UAE}{April 2022 -- April 2024}
+\begin{itemize}
+    \item Built a WebRTC-backed real-time video streaming SDK for dashcams with live CAN bus data monitoring and Google Maps tracking; optimized video playback to cut loading time from 10 seconds to 500 ms.
+    \item Architected \textit{Smarter AI dashboard}, a real-time dashcam fleet platform in React, TypeScript, Material UI, and Node.js, setting coding standards, and leading a two-person team as the product scaled.
+    \item Developed and standardized \textit{saipm}, a package manager and automation tool using Python, CMake, Bash, Gradle, and Jenkins, unifying 15+ projects, cutting deployment time from days to hours, and reducing integration problems.
+\end{itemize}
+
+\vspace{14pt}
+
+\role{Senior Software Engineer}{TigerIT Bangladesh Ltd.}{Dhaka, Bangladesh}{January 2019 -- May 2022}
+\begin{itemize}
+    \item Developed core components of a national biometric identification platform processing large-scale citizen identity data, the company's flagship product.
+    \item Reduced identification time by 40\% through a custom distributed system built with Java, C++, and Spring Cloud.
+    \item Delivered an internal web portal in Vue and 2 mobile apps in Flutter with full end-to-end ownership.
+    \item Managed AWS infrastructure and integrated S3-based storage workflows using Python services.
+\end{itemize}
+
+\vspace{14pt}
+
+\role{Software Engineer}{AlgoMatrix}{Dhaka, Bangladesh}{August 2017 -- December 2018}
+\begin{itemize}
+    \item Sole engineer across 4 production projects, earning company recognition as an \textit{all-rounder}.
+    \item Built a high-performance news portal achieving sub-300ms First Contentful Paint, and a cross-platform mobile app for Android and iOS using Flutter.
+\end{itemize}
+
+%==================== PROJECTS ====================
+\section{Projects}
+
+\project{Smarter AI Dashboard}{React, TypeScript, WebRTC}{2022 -- 2024}
+\begin{itemize}
+    \item Admin Dashboard for managing dashcam fleet, real-time video footage, including continuous YouTube-style video playback with CAN bus and AI generated data monitoring, Google Maps tracking.
+    \item Implemented an advanced client-side caching layer to keep playback responsive under intermittent connectivity.
+    \item Exposes a Video Player SDK to third-party clients for seamless video playback, assuring easy integration.
+\end{itemize}
+ 
+\vspace{14pt}
+
+\project{Smarter AI Build System (saipm)}{Python, Jenkins}{2022 -- 2024}
+\begin{itemize}
+    \item Python-based build and deployment management tool similar to NPM.
+    \item Works across C++ libraries, Android, iOS and Web projects with dependency management.
+    \item Provides Jenkins-driven CI/CD to enforce integration consistency at scale.
+\end{itemize}
+
+\vspace{14pt}
+
+\project{KYC Platform}{Independent Contract}{2019 -- 2020}
+\begin{itemize}
+    \item Bank-grade KYC system with 8 microservices integrated using Spring Cloud, running in production at two of the major commercial banks in Bangladesh.
+    \item Developed face-liveness detection, an OCR system for national ID cards, and a Bangla transliteration engine.
+\end{itemize}
+
+\vspace{14pt}
+
+\linkedproject{Lightnovel Crawler}{github.com/lncrawl/lightnovel-crawler}{2017 -- Present}
+\begin{itemize}
+    \item Open-source Python application that pulls content from 400+ online sources and converts them into EPUB and other e-book formats; published on PyPI for Windows, Linux, and macOS.
+    \item Gradually established as a community-driven effort with 2,400+ stars and 480+ contributors.
+    \item 6,000+ monthly downloads with 100+ daily active users.
+\end{itemize}
+
+\vspace{14pt}
+
+\linkedproject{Hashlib}{pub.dev/packages/hashlib}{2023 -- Present}
+\begin{itemize}
+    \item Dart library for secure hash functions, checksum generators, and key-derivation algorithms.
+    \item 55,000+ downloads on pub.dev.
+\end{itemize}
+
+\vspace{14pt}
+
+\linkedproject{UVA-Arena}{github.com/dipu-bd/UVA-Arena}{2014 -- 2021}
+\begin{itemize}
+    \item Open-source Windows desktop application built in C\# / .NET (WinForms) to streamline competitive-programming workflows, integrating the uHunt API for problem tracking and statistics.
+    \item Sole author across 7 releases; 54 stars on GitHub, distributed via Visual Studio publish and an NSIS installer.
+\end{itemize}
+
+%==================== EDUCATION ====================
+\section{Education}
+\noindent\textbf{B.Sc. in Computer Science \& Engineering} \hfill \textit{2013 -- 2017}\\
+\textit{Shahjalal University of Science and Technology (SUST), Sylhet, Bangladesh} \hfill \textit{CGPA 3.67/4.00}
+
+%==================== PUBLICATIONS ====================
+\section{Publications}
+\noindent An Automated System to Detect and Recognize Vehicle License Plates of Bangladesh. \\
+\textbf{DOI}: \href{https://doi.org/10.1109/ICCITECHN.2017.8281781}{10.1109/ICCITECHN.2017.8281781}
+
+\end{document}

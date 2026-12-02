@@ -1,6 +1,5 @@
 ---
 company: Smarter AI
-note: acquired by Geotab
 location: Dubai, UAE
 period: Apr 2022 – Apr 2024
 branch: smarter-ai

@@ -1,7 +1,7 @@
 ---
 title: Smarter AI fleet dashboard & Video SDK
 summary: A real-time dashcam fleet platform with WebRTC live streaming and continuous playback. I architected the frontend and made video start 20× faster.
-company: Smarter AI (acquired by Geotab)
+company: Smarter AI
 role: Senior Software Engineer · Frontend lead
 period: 2022 – 2024
 sector: IoT · Real-time video
@@ -15,7 +15,7 @@ order: 2
 
 ## Context
 
-Smarter AI (since acquired by Geotab) built AI-powered dashcams for fleets. Fleet managers needed to watch live and recorded footage, alongside vehicle data, from anywhere.
+Smarter AI built AI-powered dashcams for fleets. Fleet managers needed to watch live and recorded footage, alongside vehicle data, from anywhere.
 
 ## What I built
 

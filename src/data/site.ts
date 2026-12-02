@@ -35,7 +35,7 @@ export const mailto = (subject: string) =>
 /** Companies and organisations shown in the "Shipped at" strip */
 export const shippedAt = [
   'group.one',
-  'Smarter AI · Geotab',
+  'Smarter AI',
   'TigerIT',
   'AlgoMatrix',
 ];

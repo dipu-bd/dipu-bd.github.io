@@ -1,5 +1,5 @@
 ---
-import { profile } from '../data/site';
+import { profile, bitanonSite } from '../data/site';
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
@@ -10,6 +10,7 @@ const year = new Date().getFullYear();
       <li><a href={profile.links.linkedin} target="_blank" rel="me noopener">LinkedIn</a></li>
       <li><a href={`mailto:${profile.email}`}>Email</a></li>
       <li><a href={profile.resume} download>Résumé</a></li>
+      <li><a href={bitanonSite.sponsorUrl} target="_blank" rel="noopener">Sponsor</a></li>
     </ul>
   </div>
 </footer>

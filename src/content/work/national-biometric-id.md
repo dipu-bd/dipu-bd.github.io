@@ -9,6 +9,10 @@ sectorKind: public
 stack: [Java, C++, Spring Cloud, Python, AWS S3, Vue, Flutter]
 logline: "Government-scale identity matching, plus two Flutter apps owned end to end."
 branch: tigerit
+commits:
+  - title: Vue portal and two Flutter apps
+    text: Owned an internal web portal in Vue and two cross-platform Flutter apps end to end.
+    level: 1
 order: 4
 ---
 

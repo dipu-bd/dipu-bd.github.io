@@ -11,7 +11,7 @@ export const profile = {
   location: 'Dubai, UAE',
   availability: 'Available for full-time roles and contract work',
   relocation: 'Open to remote or relocation',
-  headline: 'Senior Software Engineer building reliable products at scale.',
+  headline: 'Senior Software Engineer',
   /** Part of the headline shown with the animated gradient */
   headlineHighlight: 'Senior Software Engineer',
   intro:

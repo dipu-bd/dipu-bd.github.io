@@ -14,7 +14,10 @@ const work = defineCollection({
     sector: z.string(),
     sectorKind: z.enum(['private', 'public', 'finance', 'media']),
     stack: z.array(z.string()),
-    metrics: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    /** One plain sentence for the commit log on the home page. Keep unverifiable numbers out of it. */
+    logline: z.string(),
+    /** Branch id from src/data/site.ts → branches */
+    branch: z.string(),
     order: z.number(),
     featured: z.boolean().default(true),
   }),

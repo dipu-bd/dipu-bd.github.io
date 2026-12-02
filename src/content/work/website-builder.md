@@ -7,11 +7,8 @@ period: 2024 – now
 sector: SaaS · 2M+ customers
 sectorKind: private
 stack: [React, Next.js, TypeScript, Node.js, GitLab CI, Kubernetes]
-metrics:
-  - { value: '30k+', label: 'customers onboarded to Blog management in year one' }
-  - { value: '−30%', label: 'page load time' }
-  - { value: '30 → 5 min', label: 'deployment time' }
-  - { value: '25+', label: 'customer-facing features shipped' }
+logline: "Senior engineer on the Website Builder. Shipped blog management, AI writing and onboarding, and made pages and deploys faster."
+branch: group.one
 order: 1
 ---
 

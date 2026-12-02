@@ -7,10 +7,8 @@ period: 2022 – 2024
 sector: IoT · Real-time video
 sectorKind: private
 stack: [React, TypeScript, WebRTC, Material UI, Node.js, Google Maps]
-metrics:
-  - { value: '10 s → 0.5 s', label: 'video load time' }
-  - { value: 'SDK', label: 'player shipped to third-party clients' }
-  - { value: '2-person', label: 'frontend team I led' }
+logline: "Led frontend. Real-time dashcam video for fleets, shipped as an SDK to third-party clients."
+branch: smarter-ai
 order: 2
 ---
 

@@ -7,10 +7,8 @@ period: 2019 – 2022
 sector: Public sector · GovTech
 sectorKind: public
 stack: [Java, C++, Spring Cloud, Python, AWS S3, Vue, Flutter]
-metrics:
-  - { value: '−40%', label: 'identification time' }
-  - { value: '−30%', label: 'errors' }
-  - { value: '2 apps', label: 'Flutter mobile apps owned end to end' }
+logline: "Government-scale identity matching, plus two Flutter apps owned end to end."
+branch: tigerit
 order: 4
 ---
 

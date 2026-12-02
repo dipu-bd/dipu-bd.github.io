@@ -7,9 +7,8 @@ period: 2019 – 2020
 sector: Banking · FinTech
 sectorKind: finance
 stack: [Java, Spring Cloud, Microservices, Computer vision, OCR]
-metrics:
-  - { value: '8', label: 'microservices in production' }
-  - { value: '2 banks', label: 'UCB and ONE Bank (OBL)' }
+logline: "Microservices for two Bangladeshi banks: face liveness, national ID OCR and Bangla transliteration."
+branch: contract
 order: 5
 ---
 

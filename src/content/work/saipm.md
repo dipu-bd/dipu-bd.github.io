@@ -7,10 +7,8 @@ period: 2022 – 2024
 sector: Developer platform
 sectorKind: private
 stack: [Python, CMake, Gradle, Bash, Jenkins]
-metrics:
-  - { value: '15+', label: 'projects unified' }
-  - { value: 'days → hours', label: 'deployment time' }
-  - { value: '−50%+', label: 'integration issues' }
+logline: "Built the build and release system that brought the company's projects under one pipeline."
+branch: smarter-ai
 order: 3
 ---
 

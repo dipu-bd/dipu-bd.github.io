@@ -23,7 +23,8 @@ npm run build    # outputs to dist/
 | Open-source projects, grouped by `org` | `src/content/oss/*.md` |
 | Photo, résumé PDF, favicon, social preview image | `public/` |
 | Colours, fonts, shared styles | `src/styles/global.css` |
-| Animations (spotlight cards, count-up, live stats) | `src/scripts/interactions.ts` |
+| Live GitHub and pub.dev numbers | `src/scripts/interactions.ts` |
+| Career branches (filter chips, graph colours) | `src/data/site.ts` → `branches` |
 
 Field rules for every content file are in `src/content.config.ts`, so a typo fails the build instead of shipping.
 
@@ -41,8 +42,8 @@ period: 2025 – now
 sector: SaaS
 sectorKind: private   # private | public | finance | media
 stack: [React, TypeScript]
-metrics:
-  - { value: '−40%', label: 'page load time' }
+logline: "One plain sentence for the career log on the home page."
+branch: group.one     # an id from src/data/site.ts → branches
 order: 7
 ---
 
@@ -50,7 +51,9 @@ order: 7
 ...
 ```
 
-`featured: false` keeps it off the home page but still builds its page.
+`featured: false` keeps it off the home page but still builds its page. Entries in the career log are sorted newest first by `period`.
+
+Headline numbers must be publicly verifiable: put them in a `proof` box that links to the source (see `src/pages/index.astro`). Keep employer-only metrics in the case-study text.
 
 ## Deploy setup (once)
 

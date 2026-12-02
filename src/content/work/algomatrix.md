@@ -7,11 +7,10 @@ period: 2017 – 2018
 sector: Media · Mobile
 sectorKind: media
 stack: [Web, Flutter, Responsive design, Performance]
-metrics:
-  - { value: '4', label: 'production projects, as sole engineer' }
-  - { value: '<300 ms', label: 'First Contentful Paint' }
+logline: "Sole engineer on four production products."
+branch: algomatrix
 order: 6
-featured: false
+featured: true
 ---
 
 ## Context

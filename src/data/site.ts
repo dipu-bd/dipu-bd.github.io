@@ -9,11 +9,11 @@ export const profile = {
   legalName: 'Sudipta Chandra Das Dipu',
   title: 'Senior Software Engineer',
   location: 'Dubai, UAE',
-  availability: 'Open to full-time roles & contract work',
+  availability: 'Available for full-time roles and contract work',
   relocation: 'Open to remote or relocation',
-  headline: 'I build software that millions rely on.',
+  headline: 'Senior software engineer building reliable products at scale.',
   intro:
-    'Senior full-stack engineer with 9+ years shipping large-scale web apps, real-time video systems and developer platforms. Frontend architecture and performance are my specialty, backed by solid Node.js, Python and Spring Boot experience.',
+    'Nine years shipping web platforms, real-time video and identity systems for SaaS, public-sector and banking clients. Based in Dubai, open to full-time roles and contract work.',
   email: 'dipu.sudipta@gmail.com',
   /** Set to '' to hide every "Book a call" button */
   bookingUrl: 'https://calendly.com/sudipto-chandra/15min',
@@ -40,14 +40,18 @@ export const shippedAt = [
   'AlgoMatrix',
 ];
 
-/** Headline numbers. `count` + `suffix` drive the count-up animation; `value` is what shows without JS. */
-export const impact = [
-  { value: '2M+', count: 2, suffix: 'M+', label: 'customers on the Website Builder I build at group.one' },
-  { value: '20×', count: 20, suffix: '×', label: 'faster dashcam video start, 10 s down to 500 ms' },
-  { value: '40%', count: 40, suffix: '%', label: 'faster identification on a national biometric ID platform' },
-  { value: '2,700+', count: 2700, suffix: '+', label: 'GitHub stars on open source I founded' },
-  { value: '115k+', count: 115, suffix: 'k+', label: 'downloads of my Dart cryptography packages' },
-  { value: '9+ yrs', count: 9, suffix: '+ yrs', label: 'shipping production software across SaaS, IoT, government and banking, at four companies' },
+/**
+ * Career filters and graph colours. Each work entry's `branch` must match an id here.
+ * `kind: 'oss'` entries come from the open-source orgs below.
+ */
+export const branches = [
+  { id: 'group.one', label: 'group.one', color: '#ff7a59' },
+  { id: 'smarter-ai', label: 'Smarter AI', color: '#7aa2ff' },
+  { id: 'tigerit', label: 'TigerIT', color: '#5ee6a8' },
+  { id: 'contract', label: 'Contract', color: '#f0a3c4' },
+  { id: 'algomatrix', label: 'AlgoMatrix', color: '#f6c454' },
+  { id: 'oss', label: 'Open source', color: '#c792ea' },
+  { id: 'research', label: 'Research', color: '#9aa4b8' },
 ];
 
 export const orgs = [

@@ -64,8 +64,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
 .btn:hover { border-color: var(--muted); }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn-primary:hover { background: #ff8f73; border-color: #ff8f73; }
+.btn-primary { background: linear-gradient(90deg, #ff7a59, #c792ea); border-color: transparent; color: var(--accent-ink); background-size: 150% 100%; background-position: 0 0; transition: background-position 0.4s ease, transform 0.2s; }
+.btn-primary:hover { background-position: 100% 0; border-color: transparent; }
 .btn-sm { padding: 9px 14px; font-size: 13px; }
 
 /* Branch ref pill: set --c to the branch colour */

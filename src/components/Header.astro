@@ -16,13 +16,17 @@ const links = [
       </ul>
     </nav>
     <span class="status"><span class="dot" aria-hidden="true"></span>Available · Dubai</span>
+    <button type="button" class="theme" data-theme-toggle aria-label="Switch to light theme" title="Toggle theme">
+      <svg class="sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" /><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></g></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" /></svg>
+    </button>
   </div>
 </header>
 
 <style>
   .site-header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(11, 12, 16, 0.86);
+    background: var(--glass);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
@@ -35,8 +39,24 @@ const links = [
   nav a:hover { color: var(--text); }
   .status { display: inline-flex; align-items: center; gap: 8px; color: var(--ok); white-space: nowrap; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(94, 230, 168, 0.15); }
+  .theme {
+    display: inline-grid; place-items: center; width: 32px; height: 32px; margin-left: -8px; padding: 0;
+    border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .theme:hover { color: var(--text); border-color: var(--line-strong); }
+  /* Show the icon of the theme you would switch to */
+  .theme .moon { display: none; }
+  :global(:root[data-theme='light']) .theme .sun { display: none; }
+  :global(:root[data-theme='light']) .theme .moon { display: block; }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme='dark'])) .theme .sun { display: none; }
+    :global(:root:not([data-theme='dark'])) .theme .moon { display: block; }
+  }
   @media (max-width: 640px) {
     nav { display: none; }
     .status { margin-left: auto; }
+    .bar { gap: 16px; }
+    .theme { margin-left: 0; }
   }
 </style>

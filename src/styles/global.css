@@ -1,6 +1,17 @@
 /* ---------- Tokens ----------
-   One dark look, built around a career "commit graph".
-   Branch colours live in src/data/site.ts → branches. */
+   Dark by default; light follows the OS setting unless the header toggle
+   pins one (data-theme on <html>, set before paint in Base.astro). */
+:root,
+.term {
+  /* Branch colours (ids in src/data/site.ts). The hero terminal stays dark in both themes. */
+  --br-groupone: #ff7a59;
+  --br-smarter: #7aa2ff;
+  --br-tigerit: #5ee6a8;
+  --br-contract: #f0a3c4;
+  --br-algomatrix: #f6c454;
+  --br-oss: #c792ea;
+  --br-research: #9aa4b8;
+}
 :root {
   --bg: #0b0c10;
   --panel: #111319;
@@ -18,8 +29,88 @@
   --font-display: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --glass: rgba(11, 12, 16, 0.86);
+  --wash-1: rgba(199, 146, 234, 0.05);
+  --wash-2: rgba(255, 122, 89, 0.022);
+  --grain-invert: 0;
+  --grain-opacity: 0.03;
+  --del-bg: rgba(255, 120, 120, 0.07);
+  --del: #ff9a9a;
+  --add-bg: rgba(94, 230, 168, 0.08);
+  --layer-2: #0f1117;
+  --layer-3: #0d0f14;
   color-scheme: dark;
 }
+
+/* The hero terminal keeps its dark look in both themes */
+.term { --line: #1d2029; --line-strong: #2c303c; --text-2: #c3c7d4; --muted: #80869a; --ok: #5ee6a8; --accent: #ff7a59; }
+
+/* Light theme tokens */
+:root[data-theme='light'] {
+  --bg: #f5f6f9;
+  --panel: #ffffff;
+  --panel-2: #eef0f5;
+  --text: #14161c;
+  --text-2: #3a404e;
+  --muted: #687083;
+  --line: #e2e5ec;
+  --line-strong: #cdd2dc;
+  --rail: #b9bfcb;
+  --accent: #e8583a;
+  --ok: #0d8f5a;
+  --glass: rgba(245, 246, 249, 0.88);
+  --wash-1: rgba(199, 146, 234, 0.1);
+  --wash-2: rgba(255, 122, 89, 0.05);
+  --grain-invert: 1;
+  --grain-opacity: 0.035;
+  --del-bg: rgba(220, 60, 60, 0.07);
+  --del: #b42318;
+  --add-bg: rgba(13, 143, 90, 0.08);
+  --layer-2: #fafbfc;
+  --layer-3: #f3f4f7;
+  --br-groupone: #e0532f;
+  --br-smarter: #3563e9;
+  --br-tigerit: #0d8f5a;
+  --br-contract: #c2417a;
+  --br-algomatrix: #b7791f;
+  --br-oss: #8b46c9;
+  --br-research: #5d6678;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #f5f6f9;
+    --panel: #ffffff;
+    --panel-2: #eef0f5;
+    --text: #14161c;
+    --text-2: #3a404e;
+    --muted: #687083;
+    --line: #e2e5ec;
+    --line-strong: #cdd2dc;
+    --rail: #b9bfcb;
+    --accent: #e8583a;
+    --ok: #0d8f5a;
+    --glass: rgba(245, 246, 249, 0.88);
+    --wash-1: rgba(199, 146, 234, 0.1);
+    --wash-2: rgba(255, 122, 89, 0.05);
+    --grain-invert: 1;
+    --grain-opacity: 0.035;
+    --del-bg: rgba(220, 60, 60, 0.07);
+    --del: #b42318;
+    --add-bg: rgba(13, 143, 90, 0.08);
+    --layer-2: #fafbfc;
+    --layer-3: #f3f4f7;
+    --br-groupone: #e0532f;
+    --br-smarter: #3563e9;
+    --br-tigerit: #0d8f5a;
+    --br-contract: #c2417a;
+    --br-algomatrix: #b7791f;
+    --br-oss: #8b46c9;
+    --br-research: #5d6678;
+    color-scheme: light;
+  }
+}
+
 
 *,
 *::before,
@@ -41,10 +132,11 @@ body {
    Two fixed layers behind everything; static (no animation) to stay cheap on mobile. */
 body::before,
 body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-body::before { background: linear-gradient(180deg, rgba(199, 146, 234, 0.05), rgba(255, 122, 89, 0.022) 30%, transparent 60%); }
+body::before { background: linear-gradient(180deg, var(--wash-1), var(--wash-2) 30%, transparent 60%); }
 body::after {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px;
-  opacity: 0.03;
+  opacity: var(--grain-opacity);
+  filter: invert(var(--grain-invert));
 }
 
 img { max-width: 100%; display: block; }

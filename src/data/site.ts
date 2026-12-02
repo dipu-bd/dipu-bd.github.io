@@ -42,16 +42,17 @@ export const shippedAt = [
 
 /**
  * Career filters and graph colours. Each work entry's `branch` must match an id here.
+ * Colours are CSS tokens (src/styles/global.css) so each theme can tune them.
  * `kind: 'oss'` entries come from the open-source orgs below.
  */
 export const branches = [
-  { id: 'group.one', label: 'group.one', color: '#ff7a59' },
-  { id: 'smarter-ai', label: 'Smarter AI', color: '#7aa2ff' },
-  { id: 'tigerit', label: 'TigerIT', color: '#5ee6a8' },
-  { id: 'contract', label: 'Contract', color: '#f0a3c4' },
-  { id: 'algomatrix', label: 'AlgoMatrix', color: '#f6c454' },
-  { id: 'oss', label: 'Open source', color: '#c792ea' },
-  { id: 'research', label: 'Research', color: '#9aa4b8' },
+  { id: 'group.one', label: 'group.one', color: 'var(--br-groupone)' },
+  { id: 'smarter-ai', label: 'Smarter AI', color: 'var(--br-smarter)' },
+  { id: 'tigerit', label: 'TigerIT', color: 'var(--br-tigerit)' },
+  { id: 'contract', label: 'Contract', color: 'var(--br-contract)' },
+  { id: 'algomatrix', label: 'AlgoMatrix', color: 'var(--br-algomatrix)' },
+  { id: 'oss', label: 'Open source', color: 'var(--br-oss)' },
+  { id: 'research', label: 'Research', color: 'var(--br-research)' },
 ];
 
 export const orgs = [

@@ -1,0 +1,59 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/** Case studies: one Markdown file per project, rendered at /work/<file-name>/ */
+const work = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/work' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    company: z.string(),
+    role: z.string(),
+    period: z.string(),
+    sector: z.string(),
+    sectorKind: z.enum(['private', 'public', 'finance', 'media']),
+    stack: z.array(z.string()),
+    metrics: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    order: z.number(),
+    featured: z.boolean().default(true),
+  }),
+});
+
+/** Jobs, newest first by `order` */
+const experience = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/experience' }),
+  schema: z.object({
+    company: z.string(),
+    note: z.string().optional(),
+    location: z.string(),
+    period: z.string(),
+    roles: z.array(z.object({ title: z.string(), period: z.coerce.string() })),
+    highlights: z.array(z.string()),
+    order: z.number(),
+  }),
+});
+
+/** Open-source projects, grouped by `org` (see src/data/site.ts → orgs) */
+const oss = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/oss' }),
+  schema: z.object({
+    name: z.string(),
+    org: z.string(),
+    url: z.string().url(),
+    description: z.string(),
+    tags: z.array(z.string()).default([]),
+    badge: z.string().optional(),
+    /** owner/repo: shows live GitHub star count */
+    githubRepo: z.string().optional(),
+    /** shown until the live count loads */
+    stars: z.number().optional(),
+    /** pub.dev package name: shows live like count */
+    pubPackage: z.string().optional(),
+    likes: z.number().optional(),
+    featured: z.boolean().default(false),
+    order: z.number(),
+  }),
+});
+
+export const collections = { work, experience, oss };

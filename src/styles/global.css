@@ -1,9 +1,8 @@
 /* ---------- Tokens ----------
    Dark by default; light follows the OS setting unless the header toggle
    pins one (data-theme on <html>, set before paint in Base.astro). */
-:root,
-.term {
-  /* Branch colours (ids in src/data/site.ts). The hero terminal stays dark in both themes. */
+:root {
+  /* Branch colours (ids in src/data/site.ts) */
   --br-groupone: #ff7a59;
   --br-smarter: #7aa2ff;
   --br-tigerit: #5ee6a8;
@@ -39,11 +38,9 @@
   --add-bg: rgba(94, 230, 168, 0.08);
   --layer-2: #0f1117;
   --layer-3: #0d0f14;
+  --term: #0e1016;
   color-scheme: dark;
 }
-
-/* The hero terminal keeps its dark look in both themes */
-.term { --line: #1d2029; --line-strong: #2c303c; --text-2: #c3c7d4; --muted: #80869a; --ok: #5ee6a8; --accent: #ff7a59; }
 
 /* Light theme tokens */
 :root[data-theme='light'] {
@@ -68,6 +65,7 @@
   --add-bg: rgba(13, 143, 90, 0.08);
   --layer-2: #fafbfc;
   --layer-3: #f3f4f7;
+  --term: #ffffff;
   --br-groupone: #e0532f;
   --br-smarter: #3563e9;
   --br-tigerit: #0d8f5a;
@@ -100,6 +98,7 @@
     --add-bg: rgba(13, 143, 90, 0.08);
     --layer-2: #fafbfc;
     --layer-3: #f3f4f7;
+  --term: #ffffff;
     --br-groupone: #e0532f;
     --br-smarter: #3563e9;
     --br-tigerit: #0d8f5a;

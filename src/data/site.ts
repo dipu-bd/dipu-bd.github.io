@@ -60,7 +60,7 @@ export const orgs = [
     name: 'lncrawl',
     url: 'https://github.com/lncrawl',
     linkLabel: 'github.com/lncrawl',
-    blurb: 'Lightnovel Crawler and the tooling around it. Started in 2017, now a community of 480+ contributors.',
+    blurb: 'Lightnovel Crawler and its supporting tools. Started in 2017, now a community of 480+ contributors.',
   },
   {
     id: 'bitanon',

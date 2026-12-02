@@ -2,6 +2,7 @@
 company: group.one (one.com)
 location: Dubai, UAE
 period: May 2024 – Present
+branch: group.one
 roles:
   - { title: Senior Software Engineer, period: May 2024 – Present }
 highlights:

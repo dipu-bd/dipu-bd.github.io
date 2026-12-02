@@ -60,3 +60,26 @@ if (careerHead) {
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   update();
 }
+
+/* Theme toggle: follows the OS until clicked, then remembers the choice */
+const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+if (themeBtn) {
+  const root = document.documentElement;
+  const osLight = matchMedia('(prefers-color-scheme: light)');
+  const current = () => (root.dataset.theme ?? (osLight.matches ? 'light' : 'dark')) as 'light' | 'dark';
+  const label = () => {
+    const next = current() === 'light' ? 'dark' : 'light';
+    themeBtn.setAttribute('aria-label', `Switch to ${next} theme`);
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+      m.content = current() === 'light' ? '#f5f6f9' : '#0b0c10';
+    });
+  };
+  themeBtn.addEventListener('click', () => {
+    const next = current() === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+    label();
+  });
+  osLight.addEventListener('change', label);
+  label();
+}

@@ -1,0 +1,464 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import OssCard from '../components/OssCard.astro';
+import { profile, mailto, shippedAt, impact, orgs, skills, recognition } from '../data/site';
+
+const work = (await getCollection('work')).filter((w) => w.data.featured).sort((a, b) => a.data.order - b.data.order);
+const [leadWork, ...restWork] = work;
+const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+const oss = (await getCollection('oss')).sort((a, b) => a.data.order - b.data.order);
+const ossByOrg = orgs
+  .map((o) => ({ ...o, items: oss.filter((p) => p.data.org === o.id) }))
+  .filter((o) => o.items.length > 0);
+
+const marquee = [...shippedAt, 'React', 'TypeScript', 'Next.js', 'Node.js', 'WebRTC', 'Python', 'Kubernetes'];
+const arrow = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+<Base>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="aurora" aria-hidden="true">
+      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    </div>
+    <div class="grid-bg" aria-hidden="true"></div>
+
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="status rise" style="--d: 0ms">
+          <span class="pulse" aria-hidden="true"></span>
+          {profile.availability}
+        </p>
+        <h1>
+          <span class="line"><span class="rise" style="--d: 80ms">I build software</span></span>
+          <span class="line"><span class="rise" style="--d: 180ms">that <em class="serif grad-text">millions</em></span></span>
+          <span class="line"><span class="rise" style="--d: 280ms">rely on.</span></span>
+        </h1>
+        <p class="intro rise" style="--d: 400ms">{profile.intro}</p>
+        <div class="ctas rise" style="--d: 500ms">
+          <a class="btn btn-accent magnetic" href={mailto('Full-time role for Sudipto')}>Hire me full-time <Fragment set:html={arrow} /></a>
+          <a class="btn btn-ghost magnetic" href={mailto('Contract project for Sudipto')}>Work with me on a project</a>
+        </div>
+        <ul class="quick rise" style="--d: 600ms">
+          {profile.bookingUrl && <li><a href={profile.bookingUrl} target="_blank" rel="noopener">Book a 15-min call ↗</a></li>}
+          <li><a href={profile.resume} download>Download résumé ↓</a></li>
+          <li><a href={profile.links.linkedin} target="_blank" rel="me noopener">LinkedIn ↗</a></li>
+          <li><a href={profile.links.github} target="_blank" rel="me noopener">GitHub ↗</a></li>
+        </ul>
+      </div>
+
+      <aside class="id-card rise" style="--d: 300ms" aria-label="At a glance">
+        <div class="ring">
+          <div class="avatar">
+            {profile.photo ? (
+              <picture>
+                <source srcset={profile.photo.replace(/\.jpe?g$/, '.webp')} type="image/webp" />
+                <img src={profile.photo} alt={`Portrait of ${profile.name}`} width="160" height="160" fetchpriority="high" />
+              </picture>
+            ) : <span>SC</span>}
+          </div>
+        </div>
+        <p class="id-name">{profile.name}</p>
+        <p class="id-title">{profile.title}</p>
+        <dl class="id-facts">
+          <div><dt>Now</dt><dd>group.one · Website Builder</dd></div>
+          <div><dt>Based</dt><dd>{profile.location}</dd></div>
+          <div><dt>Focus</dt><dd>React · TypeScript · Node.js</dd></div>
+          <div><dt>Open to</dt><dd>{profile.relocation}</dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <a class="scroll-cue" href="#impact" aria-label="Scroll to impact"><span></span></a>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-label="Companies and technologies">
+    <div class="track">
+      {[0, 1].map((dup) => (
+        <ul aria-hidden={dup === 1 ? 'true' : undefined}>
+          {marquee.map((m) => <li>{m}<span class="star" aria-hidden="true">✦</span></li>)}
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <!-- ============ IMPACT ============ -->
+  <section id="impact" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Impact</p>
+          <h2 class="section-title">Numbers I’ve moved</h2>
+        </div>
+        <p class="section-lead">Results from real products in production, across SaaS, IoT, government and banking.</p>
+      </div>
+      <div class="bento">
+        {impact.map((s, i) => (
+          <div class:list={['tile', 'card', 'spot', 'reveal', { big: i === 0, wide: i === impact.length - 1 }]} style={`transition-delay:${i * 60}ms`}>
+            <span class="num" data-count={s.count} data-suffix={s.suffix}>{s.value}</span>
+            <span class="lbl">{s.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORK ============ -->
+  <section id="work" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Selected work</p>
+          <h2 class="section-title">Products in production, private and public sector</h2>
+        </div>
+        <p class="section-lead">Every card opens a short case study covering the context, what I built and the measurable outcome.</p>
+      </div>
+      <div class="work-grid">
+        {leadWork && <div class="span-all"><WorkCard entry={leadWork} large /></div>}
+        {restWork.map((w) => <WorkCard entry={w} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OPEN SOURCE ============ -->
+  <section id="open-source" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Open source</p>
+          <h2 class="section-title">Tools thousands of developers use</h2>
+        </div>
+        <p class="section-lead">I founded and maintain two open-source organisations. Star and like counts update live from GitHub and pub.dev.</p>
+      </div>
+      {ossByOrg.map((o) => (
+        <div class="org">
+          <div class="org-head reveal">
+            <div>
+              <h3>{o.name}</h3>
+              <p>{o.blurb}</p>
+            </div>
+            <a class="org-link" href={o.url} target="_blank" rel="noopener">{o.linkLabel} ↗</a>
+          </div>
+          <div class:list={['oss-grid', `n${Math.min(o.items.length, 5)}`]}>
+            {o.items.map((p) => <OssCard entry={p} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section id="experience" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Experience</p>
+          <h2 class="section-title">Nine years of growing scope</h2>
+        </div>
+        <a class="btn btn-ghost btn-sm" href={profile.resume} download>Full résumé (PDF)</a>
+      </div>
+      <ol class="timeline">
+        {experience.map((e) => (
+          <li class="reveal">
+            <div class="t-when mono">{e.data.period}</div>
+            <div class="t-body">
+              <h3>{e.data.company}{e.data.note && <span class="t-note"> · {e.data.note}</span>}</h3>
+              <ul class="t-roles">
+                {e.data.roles.map((r) => <li><strong>{r.title}</strong><span class="mono">{r.period}</span></li>)}
+              </ul>
+              <ul class="t-highlights">
+                {e.data.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+              <p class="t-loc">{e.data.location}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">About</p>
+          <h2 class="section-title">A competitive programmer turned product engineer</h2>
+        </div>
+        <p class="section-lead">I started out solving 2,000+ algorithm problems and placing at ACM-ICPC. Today I care about impact over syntax: fast, reliable products that last.</p>
+      </div>
+      <div class="about-grid">
+        <div class="card spot reveal toolkit">
+          <h3>Toolkit</h3>
+          {skills.map((g) => (
+            <div class="skill-row">
+              <span class="skill-group mono">{g.group}</span>
+              <ul>{g.items.map((i) => <li class="chip">{i}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <div class="about-side">
+          <div class="card spot reveal">
+            <h3>Competitive programming</h3>
+            <ul class="contests">
+              {recognition.contests.map((c) => <li><span class="place grad-text">{c.place}</span><span>{c.event}</span></li>)}
+              <li><span class="place grad-text">{recognition.problemsSolved}</span><span>problems solved on online judges</span></li>
+            </ul>
+          </div>
+          <div class="card spot reveal">
+            <h3>Research</h3>
+            <p><a class="ulink" href={recognition.publication.url} target="_blank" rel="noopener">{recognition.publication.title}</a></p>
+            <p class="muted small">{recognition.publication.venue}</p>
+          </div>
+          <div class="card spot reveal">
+            <h3>Education</h3>
+            <p>{recognition.education.degree}</p>
+            <p class="muted small">{recognition.education.school} · {recognition.education.period} · {recognition.education.grade}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="section contact">
+    <div class="aurora soft" aria-hidden="true">
+      <span class="blob b1"></span><span class="blob b2"></span>
+    </div>
+    <div class="wrap">
+      <div class="contact-head reveal">
+        <p class="eyebrow">Contact</p>
+        <h2>Let’s build something <em class="serif grad-text">people rely on.</em></h2>
+        <p class="section-lead">Available for full-time senior and lead roles, and for selected contract projects. {profile.location}, {profile.relocation.toLowerCase()}.</p>
+      </div>
+      <div class="paths">
+        <div class="card spot reveal path">
+          <p class="eyebrow">For hiring teams</p>
+          <h3>Hire me full-time</h3>
+          <p>Senior or lead engineer for frontend-heavy, full-stack product teams. React, TypeScript, Next.js and Node.js, with a record of performance and delivery wins.</p>
+          <a class="btn btn-accent magnetic" href={mailto('Full-time role for Sudipto')}>Discuss a role <Fragment set:html={arrow} /></a>
+        </div>
+        <div class="card spot reveal path">
+          <p class="eyebrow">For clients</p>
+          <h3>Work with me on a project</h3>
+          <p>Frontend architecture, web performance and Core Web Vitals, real-time video, build and CI/CD pipelines, or a full product build.</p>
+          <a class="btn btn-accent magnetic" href={mailto('Contract project for Sudipto')}>Start a project <Fragment set:html={arrow} /></a>
+        </div>
+      </div>
+      <div class="contact-row reveal">
+        {profile.bookingUrl && <a class="btn btn-ghost" href={profile.bookingUrl} target="_blank" rel="noopener">Book a 15-min call ↗</a>}
+        <button class="btn btn-ghost copy" type="button" data-copy={profile.email}>
+          <span class="copy-label">{profile.email}</span>
+          <span class="copy-done" hidden>Copied ✓</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        const label = btn.querySelector<HTMLElement>('.copy-label')!;
+        const done = btn.querySelector<HTMLElement>('.copy-done')!;
+        label.hidden = true; done.hidden = false;
+        setTimeout(() => { label.hidden = false; done.hidden = true; }, 1800);
+      } catch {
+        location.href = `mailto:${btn.dataset.copy}`;
+      }
+    });
+  });
+</script>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero { position: relative; overflow: hidden; padding: clamp(56px, 9vw, 120px) 0 clamp(80px, 10vw, 140px); margin-top: -68px; padding-top: calc(68px + clamp(56px, 9vw, 120px)); }
+  .aurora { position: absolute; inset: 0; pointer-events: none; filter: blur(70px) saturate(140%); opacity: 0.75; }
+  .aurora.soft { opacity: 0.45; }
+  .blob { position: absolute; border-radius: 50%; mix-blend-mode: screen; will-change: transform; }
+  :global([data-theme='light']) .blob { mix-blend-mode: multiply; opacity: 0.45; }
+  .b1 { width: 46vmax; height: 46vmax; left: -12vmax; top: -18vmax; background: radial-gradient(circle, var(--a1), transparent 65%); animation: float1 18s ease-in-out infinite alternate; }
+  .b2 { width: 40vmax; height: 40vmax; right: -14vmax; top: -6vmax; background: radial-gradient(circle, var(--a2), transparent 65%); animation: float2 22s ease-in-out infinite alternate; }
+  .b3 { width: 34vmax; height: 34vmax; left: 30%; bottom: -24vmax; background: radial-gradient(circle, var(--a3), transparent 65%); animation: float3 26s ease-in-out infinite alternate; }
+  @keyframes float1 { to { transform: translate(14vmax, 10vmax) scale(1.15); } }
+  @keyframes float2 { to { transform: translate(-12vmax, 14vmax) scale(0.9); } }
+  @keyframes float3 { to { transform: translate(-10vmax, -12vmax) scale(1.2); } }
+  .grid-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 80%);
+  }
+  .hero-inner { position: relative; display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 980px) { .hero-inner { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 56px; } }
+
+  .rise { display: inline-block; opacity: 0; transform: translateY(24px); animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; animation-delay: var(--d, 0ms); }
+  .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  .line .rise { transform: translateY(105%); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .hero-copy > .rise, .id-card.rise { display: block; }
+  .hero-copy > .ctas.rise, .hero-copy > .quick.rise { display: flex; }
+
+  .status {
+    display: inline-flex !important; align-items: center; gap: 10px; width: fit-content;
+    padding: 8px 14px 8px 12px; border-radius: 999px; font-size: 14px; color: var(--text-2);
+    background: var(--surface); border: 1px solid var(--line-strong); backdrop-filter: blur(10px);
+  }
+  .pulse { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #34d399; }
+  .pulse::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #34d399; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+  @keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+
+  h1 { font-size: clamp(44px, 6.6vw, 92px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; margin: 28px 0 28px; }
+  h1 em { font-size: 1.08em; padding-right: 0.06em; }
+  .intro { font-size: clamp(17px, 1.8vw, 20px); color: var(--muted); max-width: 58ch; }
+  .ctas { flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .quick { flex-wrap: wrap; gap: 8px 22px; margin-top: 26px; font-size: 14.5px; font-weight: 500; }
+  .quick a { color: var(--muted); transition: color 0.2s; }
+  .quick a:hover { color: var(--text); }
+
+  .id-card {
+    position: relative; padding: 32px; border-radius: 28px; max-width: 420px; width: 100%; justify-self: center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border: 1px solid var(--line-strong); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: var(--shadow);
+  }
+  :global([data-theme='light']) .id-card { background: rgba(255,255,255,0.75); }
+  .ring {
+    width: 156px; height: 156px; border-radius: 50%; padding: 3px; margin-bottom: 22px; position: relative;
+    background: conic-gradient(from var(--angle, 0deg), var(--a1), var(--a2), var(--a3), var(--a1));
+    animation: spin 6s linear infinite;
+  }
+  @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  @keyframes spin { to { --angle: 360deg; } }
+  .avatar {
+    width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+    background: var(--surface-solid); font: 800 38px/1 var(--font-display); letter-spacing: -0.03em;
+  }
+  .avatar picture, .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .id-name { font: 700 24px/1.2 var(--font-display); letter-spacing: -0.02em; }
+  .id-title { color: var(--muted); margin-top: 4px; }
+  .id-facts { margin: 22px 0 0; display: grid; gap: 0; }
+  .id-facts div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+  .id-facts dt { color: var(--muted); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; padding-top: 2px; }
+  .id-facts dd { margin: 0; text-align: right; font-weight: 500; }
+
+  .scroll-cue { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); width: 26px; height: 42px; border-radius: 999px; border: 1.5px solid var(--line-strong); }
+  .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 4px; background: var(--text); animation: cue 1.8s ease-in-out infinite; }
+  @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+  @media (max-width: 979px) { .scroll-cue { display: none; } }
+
+  /* ---------- Marquee ---------- */
+  .marquee {
+    border-block: 1px solid var(--line); overflow: hidden; padding: 22px 0; background: var(--bg-2);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+  .marquee:hover .track { animation-play-state: paused; }
+  .track ul { display: flex; }
+  .track li { display: flex; align-items: center; gap: 36px; padding-right: 36px; font: 600 clamp(18px, 2.2vw, 24px)/1 var(--font-display); letter-spacing: -0.02em; color: var(--text-2); white-space: nowrap; }
+  .star { color: var(--accent); font-size: 0.7em; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ---------- Section separators off for continuous flow ---------- */
+  .section + .section { border-top: 0; }
+
+  /* ---------- Bento ---------- */
+  .bento { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 900px) { .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tile.big { min-height: 320px; } }
+  .tile { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: clamp(20px, 2.6vw, 30px); min-height: 180px; overflow: hidden; }
+  .tile.big { grid-column: span 2; grid-row: span 2; min-height: 220px;
+    background: radial-gradient(120% 120% at 0% 0%, var(--accent-soft), transparent 55%), var(--surface); }
+  .num { font: 800 clamp(40px, 5vw, 64px)/1 var(--font-display); letter-spacing: -0.045em; }
+  .tile.big .num { font-size: clamp(72px, 11vw, 160px); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lbl { color: var(--muted); font-size: 15px; max-width: 32ch; }
+  .tile.wide { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 28px; }
+  .tile.wide .lbl { max-width: none; font-size: 17px; color: var(--text-2); }
+  .tile.big .lbl { font-size: clamp(16px, 1.6vw, 19px); color: var(--text-2); }
+
+  /* ---------- Work ---------- */
+  .work-grid { display: grid; gap: 18px; }
+  @media (min-width: 860px) { .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .span-all { grid-column: 1 / -1; } }
+  .span-all { display: grid; }
+
+  /* ---------- Open source ---------- */
+  .org + .org { margin-top: 56px; }
+  .org-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .org-head h3 { font-size: clamp(24px, 3vw, 32px); }
+  .org-head p { color: var(--muted); margin-top: 6px; max-width: 60ch; }
+  .org-link { font-family: var(--font-mono); font-size: 13px; color: var(--muted); transition: color 0.2s; }
+  .org-link:hover { color: var(--text); }
+  .oss-grid { display: grid; gap: 16px; }
+  @media (min-width: 720px) { .oss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) {
+    .oss-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .oss-grid.n5 > :global(:first-child) { grid-row: span 2; }
+    .oss-grid.n5 { grid-template-columns: 1.3fr 1fr 1fr; }
+  }
+
+  /* ---------- Timeline ---------- */
+  .timeline { position: relative; display: grid; gap: 0; }
+  .timeline::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--grad); opacity: 0.5; border-radius: 2px; }
+  .timeline > li { position: relative; display: grid; gap: 10px; padding: 0 0 48px 40px; }
+  .timeline > li:last-child { padding-bottom: 0; }
+  .timeline > li::before { content: ''; position: absolute; left: 0; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
+  @media (min-width: 860px) {
+    .timeline::before { left: 207px; }
+    .timeline > li { grid-template-columns: 200px 1fr; gap: 48px; padding-left: 0; }
+    .timeline > li::before { left: 200px; }
+  }
+  .t-when { color: var(--muted); font-size: 13.5px; padding-top: 2px; }
+  @media (min-width: 860px) { .t-when { text-align: right; padding-right: 8px; } }
+  .t-body h3 { font-size: clamp(22px, 2.6vw, 30px); }
+  .t-note { color: var(--muted); font-weight: 500; font-size: 0.7em; }
+  .t-roles { margin-top: 12px; display: grid; gap: 4px; }
+  .t-roles li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .t-roles strong { font-weight: 600; }
+  .t-roles .mono { font-size: 12.5px; color: var(--muted); }
+  .t-highlights { margin-top: 14px; display: grid; gap: 8px; color: var(--text-2); }
+  .t-highlights li { position: relative; padding-left: 20px; }
+  .t-highlights li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+  .t-loc { margin-top: 12px; color: var(--muted); font-size: 13.5px; }
+
+  /* ---------- About ---------- */
+  .about-grid { display: grid; gap: 16px; }
+  @media (min-width: 960px) { .about-grid { grid-template-columns: 1.35fr 1fr; } }
+  .about-grid .card { padding: clamp(22px, 2.6vw, 30px); }
+  .about-grid h3 { font-size: 20px; margin-bottom: 18px; }
+  .about-side { display: grid; gap: 16px; }
+  .skill-row { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .skill-row:first-of-type { border-top: 0; padding-top: 0; }
+  @media (min-width: 640px) { .skill-row { grid-template-columns: 170px 1fr; align-items: start; } }
+  .skill-group { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding-top: 8px; }
+  .skill-row ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { transition: border-color 0.2s, color 0.2s; }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .contests { display: grid; gap: 12px; }
+  .contests li { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: baseline; color: var(--text-2); }
+  .place { font: 700 18px/1.2 var(--font-display); }
+  .small { font-size: 14px; margin-top: 6px; }
+  .ulink { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat; transition: background-size 0.3s; }
+  .ulink:hover { background-size: 100% 1px; }
+
+  /* ---------- Contact ---------- */
+  .contact { overflow: hidden; }
+  .contact .aurora { mask-image: linear-gradient(to bottom, transparent, #000 35%); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%); }
+  .contact .wrap { position: relative; }
+  .contact-head { text-align: center; max-width: 880px; margin: 0 auto; }
+  .contact-head .eyebrow { justify-content: center; }
+  .contact-head h2 { font-size: clamp(40px, 7vw, 88px); letter-spacing: -0.045em; line-height: 1; margin-top: 18px; }
+  .contact-head .section-lead { margin: 22px auto 0; }
+  .paths { display: grid; gap: 16px; margin-top: 52px; }
+  @media (min-width: 760px) { .paths { grid-template-columns: 1fr 1fr; } }
+  .path { display: flex; flex-direction: column; gap: 14px; padding: clamp(24px, 3vw, 36px); }
+  .path h3 { font-size: clamp(24px, 2.8vw, 32px); }
+  .path p:not(.eyebrow) { color: var(--muted); flex: 1; }
+  .path .btn { align-self: flex-start; margin-top: 8px; }
+  .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+  .copy { cursor: pointer; font-family: var(--font-mono); font-weight: 500; font-size: 14px; }
+</style>

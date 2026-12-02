@@ -1,0 +1,121 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { profile, mailto } from '../../data/site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: all[(i + 1) % all.length] },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  next: CollectionEntry<'work'>;
+}
+const { entry, next } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+---
+<Base title={`${d.title} · ${profile.name}`} description={d.summary} type="article">
+  <article data-kind={d.sectorKind}>
+    <header class="cs-hero">
+      <div class="aurora" aria-hidden="true"><span class="blob"></span></div>
+      <div class="wrap">
+        <a class="back" href="/#work">← All work</a>
+        <p class="sector"><span class="dot"></span>{d.sector}</p>
+        <h1>{d.title}</h1>
+        <p class="summary">{d.summary}</p>
+        <dl class="facts">
+          <div><dt>Company</dt><dd>{d.company}</dd></div>
+          <div><dt>Role</dt><dd>{d.role}</dd></div>
+          <div><dt>When</dt><dd>{d.period}</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    {d.metrics.length > 0 && (
+      <section class="wrap metrics">
+        {d.metrics.map((m, i) => (
+          <div class="card spot reveal" style={`transition-delay:${i * 70}ms`}>
+            <span class="m-val">{m.value}</span>
+            <span class="m-lbl">{m.label}</span>
+          </div>
+        ))}
+      </section>
+    )}
+
+    <div class="wrap body-grid">
+      <div class="prose reveal">
+        <Content />
+      </div>
+      <aside class="side">
+        <div class="card side-card">
+          <p class="eyebrow">Stack</p>
+          <ul class="stack">{d.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+        </div>
+        <div class="card side-card">
+          <p class="eyebrow">Need this kind of work?</p>
+          <p class="muted">I’m open to full-time roles and contract projects.</p>
+          <a class="btn btn-accent btn-sm" href={mailto(`About your work on ${d.title}`)}>Get in touch</a>
+          {profile.bookingUrl && <a class="btn btn-ghost btn-sm" href={profile.bookingUrl} target="_blank" rel="noopener">Book a 15-min call</a>}
+        </div>
+      </aside>
+    </div>
+
+    <nav class="wrap next" aria-label="Next case study">
+      <a class="card spot next-card" href={`/work/${next.id}/`}>
+        <span class="eyebrow">Next case study</span>
+        <span class="next-title">{next.data.title} →</span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  article { --kind: var(--accent); }
+  article[data-kind='public'] { --kind: var(--public); }
+  article[data-kind='finance'] { --kind: var(--finance); }
+  article[data-kind='media'] { --kind: var(--media); }
+
+  .cs-hero { position: relative; overflow: hidden; margin-top: -68px; padding: calc(68px + clamp(40px, 7vw, 96px)) 0 clamp(40px, 6vw, 72px); }
+  .aurora { position: absolute; inset: 0; filter: blur(80px); opacity: 0.55; pointer-events: none; }
+  .blob { position: absolute; width: 50vmax; height: 50vmax; right: -15vmax; top: -25vmax; border-radius: 50%; background: radial-gradient(circle, var(--kind), transparent 65%); }
+  .cs-hero .wrap { position: relative; }
+  .back { display: block; width: fit-content; color: var(--muted); font-size: 14px; margin-bottom: 36px; transition: color 0.2s; }
+  .back:hover { color: var(--text); }
+  .sector { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--kind); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--kind); }
+  h1 { font-size: clamp(40px, 7vw, 84px); font-weight: 800; letter-spacing: -0.045em; line-height: 1; margin-top: 16px; max-width: 18ch; }
+  .summary { color: var(--text-2); font-size: clamp(17px, 2vw, 21px); max-width: 60ch; margin-top: 22px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 14px 48px; margin: 36px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+  .facts dt { font: 500 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
+  .facts dd { margin: 0; font-weight: 600; }
+
+  .metrics { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .metrics .card { padding: 24px; display: grid; gap: 10px; }
+  .m-val { font: 800 clamp(30px, 4vw, 44px)/1 var(--font-display); letter-spacing: -0.04em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .m-lbl { color: var(--muted); font-size: 14.5px; }
+
+  .body-grid { display: grid; gap: 40px; padding-top: clamp(48px, 7vw, 88px); padding-bottom: clamp(48px, 7vw, 88px); }
+  @media (min-width: 960px) { .body-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 64px; } .side { position: sticky; top: 96px; align-self: start; } }
+  .side { display: grid; gap: 16px; }
+  .side-card { padding: 22px; display: grid; gap: 14px; justify-items: start; }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .prose { font-size: 17.5px; color: var(--text-2); max-width: 68ch; }
+  .prose :global(h2) { font-size: clamp(24px, 3vw, 32px); color: var(--text); margin: 48px 0 16px; }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(p) { margin: 0 0 16px; }
+  .prose :global(ul) { display: grid; gap: 12px; margin: 0 0 16px; }
+  .prose :global(li) { position: relative; padding-left: 24px; }
+  .prose :global(li)::before { content: ''; position: absolute; left: 2px; top: 0.7em; width: 8px; height: 8px; border-radius: 2px; background: var(--grad); transform: rotate(45deg); }
+  .prose :global(strong) { color: var(--text); font-weight: 600; }
+
+  .next { padding-bottom: clamp(64px, 9vw, 112px); }
+  .next-card { display: grid; gap: 12px; padding: clamp(24px, 4vw, 44px); transition: border-color 0.25s; }
+  .next-card:hover { border-color: var(--line-strong); }
+  .next-title { font: 700 clamp(24px, 4vw, 44px)/1.1 var(--font-display); letter-spacing: -0.03em; }
+</style>

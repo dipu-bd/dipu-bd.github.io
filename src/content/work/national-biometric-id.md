@@ -1,0 +1,31 @@
+---
+title: National biometric identification platform
+summary: Core components of TigerIT’s flagship national-scale biometric ID system. A custom distributed system I designed made identification 40% faster.
+company: TigerIT Bangladesh
+role: Software Engineer → Senior Software Engineer
+period: 2019 – 2022
+sector: Public sector · GovTech
+sectorKind: public
+stack: [Java, C++, Spring Cloud, Python, AWS S3, Vue, Flutter]
+metrics:
+  - { value: '−40%', label: 'identification time' }
+  - { value: '−30%', label: 'errors' }
+  - { value: '2 apps', label: 'Flutter mobile apps owned end to end' }
+order: 4
+---
+
+## Context
+
+TigerIT’s flagship product is a national biometric identification platform that processes citizen identity data at large scale. Speed and accuracy directly affect how quickly people can be identified and served.
+
+## What I built
+
+- **Core platform components** in Java, C++ and Spring Cloud.
+- A **custom distributed system** that cut identification time by **40%** and errors by **30%**.
+- **S3-based storage workflows** on AWS, using Python services for reliable, large-scale data processing.
+- An **internal web portal** in Vue and **two Flutter mobile apps**, with full end-to-end ownership.
+
+## Impact
+
+- Faster, more reliable identification on a system used at national scale.
+- Promoted to **Senior Software Engineer** for consistent ownership of high-impact work. I set coding standards and mentored teammates.

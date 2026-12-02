@@ -18,6 +18,10 @@ const work = defineCollection({
     logline: z.string(),
     /** Branch id from src/data/site.ts → branches */
     branch: z.string(),
+    /** 1 = done after a promotion; drawn on the inner line of the company's lane */
+    level: z.number().optional(),
+    /** Extra commits on this job's lane in the career log, newest first */
+    commits: z.array(z.object({ title: z.string(), text: z.string(), level: z.number().optional() })).optional(),
     order: z.number(),
     featured: z.boolean().default(true),
   }),
@@ -31,7 +35,10 @@ const experience = defineCollection({
     note: z.string().optional(),
     location: z.string(),
     period: z.string(),
-    roles: z.array(z.object({ title: z.string(), period: z.coerce.string() })),
+    /** Branch id in src/data/site.ts → branches; promotions show on this lane */
+    branch: z.string().optional(),
+    /** Newest first. `note` on a later role becomes a promotion commit in the career log. */
+    roles: z.array(z.object({ title: z.string(), period: z.coerce.string(), note: z.string().optional() })),
     highlights: z.array(z.string()),
     order: z.number(),
   }),

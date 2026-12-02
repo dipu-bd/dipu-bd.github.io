@@ -9,6 +9,7 @@ sectorKind: private
 stack: [React, TypeScript, WebRTC, Material UI, Node.js, Google Maps]
 logline: "Led frontend. Real-time dashcam video for fleets, shipped as an SDK to third-party clients."
 branch: smarter-ai
+level: 1
 order: 2
 ---
 

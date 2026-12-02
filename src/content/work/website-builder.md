@@ -9,6 +9,15 @@ sectorKind: private
 stack: [React, Next.js, TypeScript, Node.js, GitLab CI, Kubernetes]
 logline: "Senior engineer on the Website Builder. Shipped blog management, AI writing and onboarding, and made pages and deploys faster."
 branch: group.one
+commits:
+  - title: Blog management, end to end
+    text: Designed and shipped the builder's blog feature, from editor to published posts.
+  - title: Rewrite with AI in the editor
+    text: An AI-assisted writing feature built into the site editor.
+  - title: Onboarding dashboard
+    text: Guides new customers from sign-up to a published site.
+  - title: Faster pages and deploys
+    text: Lazy-loaded images and video for better Core Web Vitals, and a reworked GitLab CI/CD and Kubernetes pipeline.
 order: 1
 ---
 

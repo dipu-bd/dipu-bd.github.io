@@ -55,6 +55,10 @@ const oss = defineCollection({
     pubPackage: z.string().optional(),
     likes: z.number().optional(),
     featured: z.boolean().default(false),
+    /** Set a start year to show this project in the career log on the home page */
+    since: z.number().optional(),
+    /** Date label in the career log, e.g. '2014 – 2021' */
+    when: z.coerce.string().optional(),
     order: z.number(),
   }),
 });

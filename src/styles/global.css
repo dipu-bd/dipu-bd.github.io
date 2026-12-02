@@ -40,7 +40,7 @@ img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
 p { margin: 0; }
-ul { margin: 0; padding: 0; list-style: none; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
@@ -78,7 +78,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Verified number box: always links to its public source */
 .proof {
   display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; max-width: 100%;
-  margin-top: 12px; padding: 9px 12px; border-radius: 8px;
+  margin-top: 12px; margin-right: 8px; padding: 9px 12px; border-radius: 8px;
   background: var(--panel); border: 1px solid var(--line);
   font: 13px/1.4 var(--font-mono); color: var(--text-2);
   transition: border-color 0.2s;

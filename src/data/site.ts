@@ -78,6 +78,60 @@ export const orgs = [
   },
 ];
 
+/**
+ * Products shown in the bitanon.dev section, top of the stack first.
+ * Downloads and stars are refreshed live from pub.dev and GitHub; the numbers here are fallbacks.
+ */
+export const bitanonSite = {
+  url: 'https://bitanon.dev/',
+  tagline: 'Software that’s correct, fast, and built to last.',
+  intro:
+    'My open-source studio. Focused Dart libraries, checked against the specs, benchmarked in the open, and maintained for the long run.',
+  benchmarksUrl: 'https://bitanon.dev/benchmarks/',
+};
+
+export const products = [
+  {
+    name: 'cipherlib',
+    pkg: 'cipherlib',
+    repo: 'bitanon/cipherlib',
+    url: 'https://bitanon.dev/cipherlib/',
+    description: 'Symmetric ciphers, AEAD and post-quantum ML-KEM, implemented in pure Dart.',
+    topics: ['Encryption', 'Post-quantum'],
+    builtOn: 'hashlib',
+    speedup: '5.9×',
+    benchmarks: 48,
+    downloads: 4700,
+    stars: 12,
+  },
+  {
+    name: 'hashlib',
+    pkg: 'hashlib',
+    repo: 'bitanon/hashlib',
+    url: 'https://bitanon.dev/hashlib/',
+    description: 'Secure hashes, MACs, password KDFs, OTPs and secure random, in pure Dart.',
+    topics: ['Cryptography', 'Passwords'],
+    builtOn: 'convertlib',
+    speedup: '2.9×',
+    benchmarks: 21,
+    downloads: 66100,
+    stars: 35,
+  },
+  {
+    name: 'convertlib',
+    pkg: 'convertlib',
+    repo: 'bitanon/convertlib',
+    url: 'https://bitanon.dev/convertlib/',
+    description: 'Fast, error-resilient, zero-dependency codecs for Dart.',
+    topics: ['Encoding'],
+    builtOn: '',
+    speedup: '2.0×',
+    benchmarks: 18,
+    downloads: 46900,
+    stars: 3,
+  },
+];
+
 export const skills = [
   { group: 'Frontend', items: ['React', 'Next.js', 'TypeScript', 'Material UI', 'Web performance', 'Core Web Vitals'] },
   { group: 'Backend', items: ['Node.js', 'Express', 'Nest.js', 'FastAPI', 'Spring Boot'] },

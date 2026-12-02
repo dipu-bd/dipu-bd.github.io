@@ -12,6 +12,8 @@ export const profile = {
   availability: 'Available for full-time roles and contract work',
   relocation: 'Open to remote or relocation',
   headline: 'Senior software engineer building reliable products at scale.',
+  /** Part of the headline shown with the animated gradient */
+  headlineHighlight: 'reliable products',
   intro:
     'Nine years shipping web platforms, real-time video and identity systems for SaaS, public-sector and banking clients. Based in Dubai, open to full-time roles and contract work.',
   email: 'dipu.sudipta@gmail.com',

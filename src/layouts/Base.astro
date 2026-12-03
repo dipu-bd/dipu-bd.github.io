@@ -70,6 +70,15 @@ const personLd = {
     />
 
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+
+    <!-- Cloudflare Web Analytics -->
+    <script
+      is:inline
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "74549eb8b8144488a616c6ab7c09eeeb"}'
+    ></script>
+    <!-- End Cloudflare Web Analytics -->
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

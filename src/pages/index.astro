@@ -473,6 +473,13 @@ const ttyLines = [
   .me img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; object-position: center top; border: 3px solid var(--accent); }
   .me figcaption { font-size: 13px; color: var(--muted); }
   .me figcaption b { display: block; color: var(--text); font-size: 14px; }
+  /* Mobile: lift the profile card to sit right under the headline */
+  @media (max-width: 899.98px) {
+    .hero { display: flex; flex-direction: column; gap: 0; }
+    .hero-copy { display: contents; }
+    .hero-copy > :nth-child(n + 3) { order: 2; }
+    .me { order: 1; margin-bottom: 20px; }
+  }
   @media (min-width: 900px) {
     .me { flex-direction: column; align-items: flex-start; }
     .me img { width: 240px; height: 240px; border-radius: 16px; }

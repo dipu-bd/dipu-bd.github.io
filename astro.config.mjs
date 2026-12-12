@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://dipu-bd.github.io',
+  site: 'https://dipu.bitanon.dev',
   integrations: [sitemap()],
   trailingSlash: 'ignore',
 });

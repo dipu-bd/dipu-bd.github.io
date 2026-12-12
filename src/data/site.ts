@@ -68,7 +68,7 @@ export const orgs = [
     name: 'bitanon.dev',
     url: 'https://pub.dev/publishers/bitanon.dev/packages',
     linkLabel: 'pub.dev/publishers/bitanon.dev',
-    blurb: 'Pure-Dart cryptography and encoding libraries. Verified pub.dev publisher, every package at 160/160 pub points.',
+    blurb: 'Pure-Dart cryptography, encoding and benchmarking libraries, plus apps built on them. Verified pub.dev publisher, every package at 160/160 pub points.',
   },
   {
     id: 'personal',
@@ -87,10 +87,12 @@ export const bitanonSite = {
   url: 'https://bitanon.dev/',
   tagline: 'Software that’s correct, fast, and built to last.',
   intro:
-    'My open-source studio. Focused Dart libraries, checked against the specs, benchmarked in the open, and maintained for the long run.',
+    'My open-source studio. Focused Dart libraries, checked against the specs, benchmarked in the open, and maintained for the long run. Plus the tools and apps built on them.',
   benchmarksUrl: 'https://bitanon.dev/benchmarks/',
   /** Optional one-off support for the open-source work */
   sponsorUrl: 'https://paypal.me/bitan0n',
+  /** GitHub Sponsors profile; set to '' to hide it */
+  githubSponsorsUrl: 'https://github.com/sponsors/dipu-bd',
 };
 
 export const products = [
@@ -102,9 +104,9 @@ export const products = [
     description: 'Symmetric ciphers, AEAD and post-quantum ML-KEM, implemented in pure Dart.',
     topics: ['Encryption', 'Post-quantum'],
     builtOn: 'hashlib',
-    speedup: '5.9×',
-    benchmarks: 48,
-    downloads: 4700,
+    speedup: '2.5×',
+    benchmarks: 47,
+    downloads: 5190,
     stars: 12,
   },
   {
@@ -115,9 +117,9 @@ export const products = [
     description: 'Secure hashes, MACs, password KDFs, OTPs and secure random, in pure Dart.',
     topics: ['Cryptography', 'Passwords'],
     builtOn: 'convertlib',
-    speedup: '2.9×',
-    benchmarks: 21,
-    downloads: 66100,
+    speedup: '1.99×',
+    benchmarks: 50,
+    downloads: 72600,
     stars: 35,
   },
   {
@@ -128,11 +130,18 @@ export const products = [
     description: 'Fast, error-resilient, zero-dependency codecs for Dart.',
     topics: ['Encoding'],
     builtOn: '',
-    speedup: '2.0×',
-    benchmarks: 18,
-    downloads: 46900,
+    speedup: '3.9×',
+    benchmarks: 34,
+    downloads: 52800,
     stars: 3,
   },
+];
+
+/** Tools and apps around the libraries, shown under the products. `pkg` adds live pub.dev downloads. */
+export const bitanonApps: { name: string; url: string; description: string; pkg?: string; downloads?: number }[] = [
+  { name: 'microbench', url: 'https://bitanon.dev/microbench/', pkg: 'microbench', downloads: 1750, description: 'Zero-dependency microbenchmark harness for Dart. Runs the published benchmarks of the libraries above.' },
+  { name: 'Authenticator', url: 'https://bitanon.dev/authenticator/', description: 'Two-step sign-in codes, sealed on your device, with encrypted vault backups.' },
+  { name: 'Toolbox', url: 'https://bitanon.dev/toolbox/', description: 'Hash, encode, encrypt and generate in your browser. Also a CLI and an MCP server.' },
 ];
 
 export const skills = [

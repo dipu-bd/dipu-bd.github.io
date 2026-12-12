@@ -10,7 +10,8 @@ const year = new Date().getFullYear();
       <li><a href={profile.links.linkedin} target="_blank" rel="me noopener">LinkedIn</a></li>
       <li><a href={`mailto:${profile.email}`}>Email</a></li>
       <li><a href={profile.resume} download>Résumé</a></li>
-      <li><a href={bitanonSite.sponsorUrl} target="_blank" rel="noopener">Sponsor</a></li>
+      {bitanonSite.githubSponsorsUrl && <li><a href={bitanonSite.githubSponsorsUrl} target="_blank" rel="noopener">Sponsor</a></li>}
+      <li><a href={bitanonSite.sponsorUrl} target="_blank" rel="noopener">{bitanonSite.githubSponsorsUrl ? 'PayPal' : 'Sponsor'}</a></li>
     </ul>
   </div>
 </footer>

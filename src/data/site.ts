@@ -85,9 +85,9 @@ export const orgs = [
  */
 export const bitanonSite = {
   url: 'https://bitanon.dev/',
-  tagline: 'Software that’s correct, fast, and built to last.',
+  tagline: 'What I build after hours.',
   intro:
-    'My open-source studio. Focused Dart libraries, checked against the specs, benchmarked in the open, and maintained for the long run. Plus the tools and apps built on them.',
+    'bitanon.dev is my open-source studio: an authenticator app, and the pure-Dart crypto libraries underneath it, checked against the specs and benchmarked in the open.',
   benchmarksUrl: 'https://bitanon.dev/benchmarks/',
   /** Optional one-off support for the open-source work */
   sponsorUrl: 'https://paypal.me/bitan0n',

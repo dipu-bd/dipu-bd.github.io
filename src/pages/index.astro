@@ -300,11 +300,9 @@ const ttyLines = [
   <!-- ============ PRODUCTS (bitanon.dev) ============ -->
   <section id="products" class="products wrap" aria-labelledby="products-title">
     <p class="cmd mono">$ <b>cd</b> ~/bitanon.dev</p>
+    <h2 id="products-title">{bitanonSite.tagline}</h2>
     <div class="prod-head">
-      <div>
-        <h2 id="products-title">{bitanonSite.tagline}</h2>
-        <p class="lead">{bitanonSite.intro}</p>
-      </div>
+      <p class="lead">{bitanonSite.intro}</p>
       <a class="proof total" href="https://pub.dev/publishers/bitanon.dev/packages" target="_blank" rel="noopener">
         <b data-pub-total>{fmtK(totalDownloads)}</b><span>downloads in the last 30 days</span>
         <span class="src">verify on pub.dev ↗</span>
@@ -613,8 +611,9 @@ const ttyLines = [
   /* Products */
   .products { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }
   .prod-head { display: grid; gap: 20px; margin: 14px 0 24px; }
+  .prod-head .lead { margin: 0; }
   @media (min-width: 900px) { .prod-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; } }
-  .products h2 { font-size: clamp(30px, 4.6vw, 52px); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 14px; max-width: 18ch; }
+  .products h2 { font-size: clamp(26px, 4.6vw, 52px); font-weight: 800; letter-spacing: -0.035em; margin: 14px 0 0; white-space: nowrap; }
   .proof.total b { font-size: 28px; }
   .stack { display: grid; gap: 0; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .apps { display: grid; gap: 10px; margin: 0 0 24px; }

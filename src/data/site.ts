@@ -161,7 +161,7 @@ export const featuredApp = {
     'Encrypted backups you keep',
   ],
   platforms: ['Android', 'macOS', 'Windows', 'Linux', 'Web'],
-  platformsNote: 'iOS later, via the App Store',
+  platformsNote: 'iOS coming later',
 };
 
 export const skills = [

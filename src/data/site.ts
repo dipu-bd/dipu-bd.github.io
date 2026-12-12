@@ -140,9 +140,29 @@ export const products = [
 /** Tools and apps around the libraries, shown under the products. `pkg` adds live pub.dev downloads. */
 export const bitanonApps: { name: string; url: string; description: string; pkg?: string; downloads?: number }[] = [
   { name: 'microbench', url: 'https://bitanon.dev/microbench/', pkg: 'microbench', downloads: 1750, description: 'Zero-dependency microbenchmark harness for Dart. Runs the published benchmarks of the libraries above.' },
-  { name: 'Authenticator', url: 'https://bitanon.dev/authenticator/', description: 'Two-step sign-in codes, sealed on your device, with encrypted vault backups.' },
   { name: 'Toolbox', url: 'https://bitanon.dev/toolbox/', description: 'Hash, encode, encrypt and generate in your browser. Also a CLI and an MCP server.' },
 ];
+
+/** Featured app, shown above the library stack in the bitanon.dev section */
+export const featuredApp = {
+  name: 'Authenticator',
+  kicker: 'App · v1.1.0',
+  icon: '/authenticator.png',
+  url: 'https://bitanon.dev/authenticator/',
+  downloadUrl: 'https://github.com/bitanon/authenticator/releases/latest',
+  repo: 'bitanon/authenticator',
+  tagline: 'Two-step sign-in codes, sealed on your device.',
+  description: 'Your accounts stay in encrypted vaults on your device, and the app sends them nowhere. Built on my own hashlib and cipherlib.',
+  features: [
+    'TOTP, HOTP and Steam Guard codes',
+    'Encrypted vaults under one passphrase',
+    'Works offline, collects nothing',
+    'Imports from Aegis, 2FAS, Bitwarden, andOTP and Ente Auth',
+    'Encrypted backups you keep',
+  ],
+  platforms: ['Android', 'macOS', 'Windows', 'Linux', 'Web'],
+  platformsNote: 'iOS later, via the App Store',
+};
 
 export const skills = [
   { group: 'Frontend', items: ['React', 'Next.js', 'Vue', 'TypeScript', 'Material UI', 'Web performance', 'Core Web Vitals'] },

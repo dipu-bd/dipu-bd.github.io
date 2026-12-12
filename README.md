@@ -1,6 +1,6 @@
 # dipu-bd.github.io
 
-Portfolio of **Sudipto Chandra**, Senior Software Engineer. Live at https://dipu-bd.github.io/
+Portfolio of **Sudipto Chandra**, Senior Software Engineer. Live at https://dipu.bitanon.dev/
 
 Built with [Astro](https://astro.build) (static output, no client framework) and deployed to GitHub Pages by GitHub Actions on every push to `main`.
 

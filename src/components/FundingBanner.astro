@@ -1,0 +1,80 @@
+---
+/**
+ * Slim, dismissible funding strip above the header.
+ * Links come from src/data/site.ts → bitanonSite; set both URLs to '' to hide the strip.
+ * Dismissal is remembered for 30 days (localStorage `funding-dismissed`).
+ */
+import { bitanonSite, products, bitanonApps } from '../data/site';
+
+const primary = bitanonSite.githubSponsorsUrl || bitanonSite.sponsorUrl;
+const secondary = bitanonSite.githubSponsorsUrl ? bitanonSite.sponsorUrl : '';
+const primaryLabel = bitanonSite.githubSponsorsUrl ? 'Sponsor on GitHub' : 'Sponsor';
+// Round the 30-day pub.dev downloads down to the nearest 10K, e.g. 132,340 → "130K+"
+const total = [...products, ...bitanonApps].reduce((a, p) => a + (p.downloads ?? 0), 0);
+const totalLabel = `${Math.floor(total / 10000) * 10}K+`;
+---
+{primary && (
+  <aside class="funding" aria-label="Sponsor my open-source work" data-funding>
+    <div class="in">
+      <p class="msg">
+        <span class="heart" aria-hidden="true">♥</span>
+        <span class="long"><b>hashlib, cipherlib, convertlib</b>: <a class="num" href="https://pub.dev/publishers/bitanon.dev/packages" target="_blank" rel="noopener">{totalLabel} downloads a month</a>, maintained in my free time.</span>
+        <span class="short"><a class="num" href="https://pub.dev/publishers/bitanon.dev/packages" target="_blank" rel="noopener"><b>{totalLabel} downloads/month</b></a>, maintained solo.</span>
+      </p>
+      <a class="cta" href={primary} target="_blank" rel="noopener">{primaryLabel}</a>
+      {secondary && <a class="alt" href={secondary} target="_blank" rel="noopener">or PayPal</a>}
+    </div>
+    <button type="button" class="x" aria-label="Dismiss sponsor banner" data-funding-dismiss>×</button>
+  </aside>
+)}
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-funding]');
+  el?.querySelector('[data-funding-dismiss]')?.addEventListener('click', () => {
+    el.remove();
+    try { localStorage.setItem('funding-dismissed', String(Date.now())); } catch {}
+  });
+</script>
+
+<style>
+  .funding {
+    position: relative; z-index: 60;
+    font: 12.5px/1.4 var(--font-mono); color: var(--text-2);
+    border-bottom: 1px solid var(--line);
+  }
+  /* Hidden before first paint when dismissed in the last 30 days (see Base.astro) */
+  :global(html.funding-off) .funding { display: none; }
+  .funding::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    background: linear-gradient(90deg, transparent, #ff7a59, #c792ea, transparent); opacity: 0.7;
+  }
+  .in {
+    max-width: var(--maxw); margin: 0 auto; padding: 9px 44px 9px 20px;
+    display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap;
+  }
+  .msg { margin: 0; }
+  .heart { color: #ff7a59; margin-right: 0.5ch; }
+  b { color: var(--text); font-weight: 600; }
+  .num { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  .num:hover { color: var(--text); }
+  .alt { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  .alt:hover { text-decoration-color: var(--text); }
+  .cta {
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    background: linear-gradient(90deg, #ff7a59, #c792ea); background-size: 150% 100%;
+    color: #111; font-weight: 700; transition: background-position 0.4s ease;
+  }
+  .cta:hover { background-position: 100% 0; }
+  .x {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px;
+    background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .x:hover { color: var(--text); }
+  .short { display: none; }
+  @media (max-width: 640px) {
+    .long, .alt { display: none; }
+    .short { display: inline; }
+    .in { justify-content: flex-start; flex-wrap: nowrap; gap: 10px; padding: 8px 40px 8px 14px; font-size: 11.5px; }
+  }
+</style>

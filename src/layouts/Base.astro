@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import FundingBanner from '../components/FundingBanner.astro';
 import Footer from '../components/Footer.astro';
 import { profile } from '../data/site';
 
@@ -51,6 +52,9 @@ const personLd = {
       try {
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        /* Keep the funding strip hidden for 30 days after it is dismissed */
+        const f = Number(localStorage.getItem('funding-dismissed'));
+        if (f && Date.now() - f < 30 * 864e5) document.documentElement.classList.add('funding-off');
       } catch {}
     </script>
 
@@ -82,6 +86,7 @@ const personLd = {
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <FundingBanner />
     <Header />
     <main id="main">
       <slot />

@@ -1,10 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products } from '../data/site';
+import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products, bitanonApps } from '../data/site';
 
 const fmtK = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K` : String(n));
-const totalDownloads = products.reduce((a, p) => a + p.downloads, 0);
+const totalDownloads = [...products, ...bitanonApps].reduce((a, p) => a + (p.downloads ?? 0), 0);
 
 type Proof = { href: string; parts: { strong?: string; text?: string; gh?: string; pub?: string }[]; source: string };
 type Commit = {
@@ -109,7 +109,7 @@ if (hashlib && bitanon) {
     lane: 2,
     short: 'ongoing',
     chip: { strong: '160/160', text: 'pub points' },
-    text: 'My open-source studio: hashlib, cipherlib and convertlib, a layered security stack for Dart and Flutter, published under a verified pub.dev publisher.',
+    text: 'My open-source studio: hashlib, cipherlib and convertlib, a layered security stack for Dart and Flutter, plus the microbench harness that benchmarks them and apps built on top, like Authenticator.',
     href: '#products',
     linkLabel: 'See the products',
     proofs: [{
@@ -325,16 +325,29 @@ const ttyLines = [
             <a class="proof" href={`https://github.com/${p.repo}`} target="_blank" rel="noopener">
               <b data-gh-stars={p.repo}>{p.stars}</b><span>stars</span><span class="src">GitHub ↗</span>
             </a>
-            <a class="proof" href={`${p.url}benchmarks/`} target="_blank" rel="noopener">
-              <b>{p.speedup}</b><span>faster, median of {p.benchmarks} benchmarks</span><span class="src">benchmarks ↗</span>
-            </a>
+            {p.speedup && (
+              <a class="proof" href={`${p.url}benchmarks/`} target="_blank" rel="noopener">
+                <b>{p.speedup}</b><span>faster, median of {p.benchmarks} benchmarks</span><span class="src">benchmarks ↗</span>
+              </a>
+            )}
           </div>
         </li>
       ))}
     </ol>
+    <ul class="apps">
+      {bitanonApps.map((a) => (
+        <li>
+          <a href={a.url} target="_blank" rel="noopener"><b>{a.name}</b> ↗</a>
+          <span class="desc">{a.description}</span>
+          {a.pkg && (
+            <a class="mono dl" href={`https://pub.dev/packages/${a.pkg}`} target="_blank" rel="noopener"><b data-pub-downloads={a.pkg}>{fmtK(a.downloads ?? 0)}</b> downloads / 30 days ↗</a>
+          )}
+        </li>
+      ))}
+    </ul>
     <div class="prod-cta">
       <a class="btn" href={bitanonSite.url} target="_blank" rel="noopener">Visit bitanon.dev ↗</a>
-      <a class="sponsor mono" href={bitanonSite.sponsorUrl} target="_blank" rel="noopener">♥ Sponsor this work</a>
+      <a class="sponsor mono" href={bitanonSite.githubSponsorsUrl || bitanonSite.sponsorUrl} target="_blank" rel="noopener">♥ Sponsor this work</a>
     </div>
   </section>
 
@@ -581,6 +594,14 @@ const ttyLines = [
   .products h2 { font-size: clamp(30px, 4.6vw, 52px); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 14px; max-width: 18ch; }
   .proof.total b { font-size: 28px; }
   .stack { display: grid; gap: 0; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .apps { display: grid; gap: 10px; margin: 0 0 24px; }
+  @media (min-width: 900px) { .apps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+  .apps li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .apps li > a:first-child { color: var(--text); font-size: 16px; }
+  .apps li > a:first-child:hover { color: var(--accent); }
+  .apps .desc { color: var(--text-2); font-size: 14px; }
+  .apps .dl { margin-top: auto; padding-top: 4px; font-size: 12.5px; color: var(--muted); }
+  .apps .dl b { color: var(--text); }
   .prod-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
   .sponsor { font-size: 13px; color: var(--muted); transition: color 0.2s; }
   .sponsor:hover { color: var(--br-contract); }

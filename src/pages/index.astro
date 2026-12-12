@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products, bitanonApps } from '../data/site';
+import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products, bitanonApps, featuredApp } from '../data/site';
 
 const fmtK = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K` : String(n));
 const totalDownloads = [...products, ...bitanonApps].reduce((a, p) => a + (p.downloads ?? 0), 0);
@@ -310,6 +310,29 @@ const ttyLines = [
         <span class="src">verify on pub.dev ↗</span>
       </a>
     </div>
+    <article class="app-feature" aria-labelledby="app-title">
+      <div class="app-main">
+        <img class="app-icon" src={featuredApp.icon} alt="" width="72" height="72" loading="lazy" />
+        <div>
+          <p class="mono app-kicker">{featuredApp.kicker}</p>
+          <h3 id="app-title"><a href={featuredApp.url} target="_blank" rel="noopener">{featuredApp.name}</a></h3>
+          <p class="app-tag">{featuredApp.tagline}</p>
+        </div>
+      </div>
+      <p class="text app-desc">{featuredApp.description}</p>
+      <ul class="app-feats">
+        {featuredApp.features.map((f) => <li>{f}</li>)}
+      </ul>
+      <p class="mono app-plat">
+        {featuredApp.platforms.join(' · ')}<span class="muted"> · {featuredApp.platformsNote}</span>
+      </p>
+      <div class="app-cta">
+        <a class="btn btn-primary btn-sm" href={featuredApp.downloadUrl} target="_blank" rel="noopener">Download ↗</a>
+        <a class="btn btn-sm" href={featuredApp.url} target="_blank" rel="noopener">About the app ↗</a>
+        <a class="mono app-src" href={`https://github.com/${featuredApp.repo}`} target="_blank" rel="noopener">Open source on GitHub ↗</a>
+      </div>
+    </article>
+    <p class="label stack-label">The libraries underneath</p>
     <ol class="stack">
       {products.map((p) => (
         <li class="layer">
@@ -595,7 +618,32 @@ const ttyLines = [
   .proof.total b { font-size: 28px; }
   .stack { display: grid; gap: 0; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .apps { display: grid; gap: 10px; margin: 0 0 24px; }
-  @media (min-width: 900px) { .apps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+  @media (min-width: 700px) { .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+  .app-feature {
+    display: grid; gap: 14px; margin-bottom: 28px; padding: clamp(18px, 3vw, 28px);
+    border: 1px solid transparent; border-radius: 16px;
+    background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(120deg, #ff7a59, #c792ea 60%, #7aa2ff) border-box;
+  }
+  @media (min-width: 900px) {
+    .app-feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
+    .app-main, .app-desc, .app-plat, .app-cta { grid-column: 1; }
+    .app-feats { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  }
+  .app-main { display: flex; align-items: center; gap: 16px; }
+  .app-icon { width: 72px; height: 72px; border-radius: 18px; flex: none; }
+  .app-kicker { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; margin: 0 0 2px; }
+  .app-feature h3 { font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: -0.03em; }
+  .app-feature h3 a:hover { color: var(--accent); }
+  .app-tag { margin: 2px 0 0; color: var(--text); font-weight: 600; }
+  .app-desc { margin: 0; }
+  .app-feats { display: grid; gap: 8px; }
+  .app-feats li { position: relative; padding-left: 22px; color: var(--text-2); font-size: 15px; }
+  .app-feats li::before { content: '+'; position: absolute; left: 4px; color: var(--ok); font-family: var(--font-mono); font-weight: 700; }
+  .app-plat { margin: 0; font-size: 12.5px; color: var(--text-2); }
+  .app-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .app-src { font-size: 12.5px; color: var(--muted); }
+  .app-src:hover { color: var(--text); }
+  .stack-label { margin: 0 0 12px; }
   .apps li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
   .apps li > a:first-child { color: var(--text); font-size: 16px; }
   .apps li > a:first-child:hover { color: var(--accent); }

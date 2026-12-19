@@ -222,6 +222,16 @@ const ttyLines = [
       <p class="cmd mono">$ <b>git log</b> --graph --author="{profile.name}"</p>
       <h1>{hlBefore}{hasHl && <span class="hl">{profile.headlineHighlight}</span>}{hlAfter}</h1>
       <p class="lead">{profile.intro}</p>
+      <p class="hero-proof mono">
+        {lncrawl?.githubRepo && (
+          <a href={`https://github.com/${lncrawl.githubRepo}`} target="_blank" rel="noopener">
+            <b>★ <span data-gh-stars={lncrawl.githubRepo}>{lncrawl.stars?.toLocaleString('en-US')}</span></b> stars on {lncrawl.name} <i aria-hidden="true">↗</i>
+          </a>
+        )}
+        <a href="https://pub.dev/publishers/bitanon.dev/packages" target="_blank" rel="noopener">
+          <b data-pub-total>{fmtK(totalDownloads)}</b> pub.dev downloads / month <i aria-hidden="true">↗</i>
+        </a>
+      </p>
       <div class="cta">
         <a class="btn btn-primary wide mono" href={mailto('Full-time role')}>git merge sudipto → your team</a>
         <a class="btn" href={mailto('Contract project')}>Discuss a contract</a>
@@ -519,6 +529,11 @@ const ttyLines = [
   @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr) 240px; align-items: end; gap: 48px; } }
   h1 { font-size: clamp(38px, 5.6vw, 68px); font-weight: 800; letter-spacing: -0.035em; line-height: 1; margin: 12px 0 18px; }
   .lead { font-size: clamp(16px, 1.6vw, 18px); color: var(--text-2); max-width: 58ch; }
+  .hero-proof { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; font-size: 12.5px; }
+  .hero-proof a { display: inline-flex; gap: 6px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text-2); text-decoration: none; transition: border-color 0.2s; }
+  .hero-proof a:hover { border-color: var(--line-strong); color: var(--text); }
+  .hero-proof b { color: var(--text); font-weight: 700; }
+  .hero-proof i { font-style: normal; color: var(--ok); }
   .cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 24px; }
   .cta .wide { grid-column: 1 / -1; }
   @media (min-width: 600px) { .cta { display: flex; flex-wrap: wrap; } }

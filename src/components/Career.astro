@@ -1,0 +1,213 @@
+---
+/**
+ * Career: one block per employer (roles and promotions inside it), with open source
+ * and research in a side column. Built from the experience, work and oss collections.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { branches, recognition } from '../data/site';
+
+interface Props {
+  experience: CollectionEntry<'experience'>[];
+  work: CollectionEntry<'work'>[];
+  oss: { id: string; data: CollectionEntry<'oss'>['data'] }[];
+}
+const { experience, work, oss } = Astro.props;
+
+const byId = Object.fromEntries(branches.map((b) => [b.id, b]));
+const lvl = (n?: number) => (n === 1 ? 1 : 0);
+const startYear = (s: string) => Number(s.match(/\d{4}/)?.[0] ?? 0);
+/* "group.one Website Builder" → "Website Builder" (the block already names the company) */
+const projectName = (w: CollectionEntry<'work'>) =>
+  w.data.logTitle ?? w.data.title.replace(/^(group\.one|Smarter AI|AlgoMatrix:)\s+(.)/, (_, _co, ch) => ch.toUpperCase());
+
+const jobs = [...experience]
+  .filter((j) => j.data.branch)
+  /* Newest first by start year; overlapping jobs keep their content order */
+  .sort((a, b) => startYear(b.data.period) - startYear(a.data.period) || a.data.order - b.data.order)
+  .map((job) => {
+    const branch = job.data.branch!;
+    const b = byId[branch];
+    const projects = work.filter((w) => w.data.branch === branch);
+    const roles = job.data.roles.map((r, i, all) => {
+      const latest = i === 0;
+      const earliest = i === all.length - 1;
+      const level = latest && !earliest ? 1 : 0;
+      const items: { title: string; href: string; detail?: string }[] = [];
+      for (const w of projects) {
+        // A project lives on the role it was done in; single-role jobs take everything
+        if (earliest && latest ? true : lvl(w.data.level) === level) {
+          const subs = w.data.commits?.filter((c) => lvl(c.level) === lvl(w.data.level)).map((c) => c.title);
+          items.push({ title: projectName(w), href: `/work/${w.id}/`, detail: subs?.length ? subs.join(' · ') : undefined });
+        }
+        // Commits from the other role show on that role
+        for (const c of w.data.commits ?? [])
+          if (lvl(c.level) !== lvl(w.data.level) && lvl(c.level) === level && !(earliest && latest))
+            items.push({ title: c.title, href: `/work/${w.id}/` });
+      }
+      return { ...r, promo: i < all.length - 1, items };
+    });
+    return {
+      branch,
+      label: b?.label ?? job.data.company,
+      color: b?.color ?? 'var(--muted)',
+      url: b?.url,
+      period: job.data.period,
+      location: job.data.location,
+      roles,
+    };
+  });
+
+/* Open source: the two long-running projects first, then the rest newest first */
+const lncrawl = oss.find((o) => o.id === 'lightnovel-crawler')?.data;
+const hashlib = oss.find((o) => o.id === 'hashlib')?.data;
+const others = oss
+  .filter((o) => o.data.since && o.id !== 'lightnovel-crawler')
+  .sort((a, b) => b.data.since! - a.data.since! || a.data.order - b.data.order)
+  .map((o) => o.data);
+const alprbd = oss.find((o) => o.id === 'alprbd')?.data;
+const fmt = (n?: number) => n?.toLocaleString('en-US');
+---
+<section id="career" class="career wrap" aria-labelledby="career-title" data-career>
+  <p class="cmd mono">$ <b>git log</b> --first-parent</p>
+  <h2 id="career-title">Where I’ve worked.</h2>
+
+  <div class="cgrid">
+    <ol class="jobs">
+      {jobs.map((j) => (
+        <li class="job" style={`--c:${j.color}`}>
+          <p class="jh">
+            {j.url ? (
+              <a class="ref" href={j.url} target="_blank" rel="noopener" title={`${j.label} website`}>{j.label} <span aria-hidden="true">↗</span></a>
+            ) : (
+              <span class="ref">{j.label}</span>
+            )}
+            <span class="when mono">{j.period}</span>
+          </p>
+          <ol class="roles">
+            {j.roles.map((r) => (
+              <li class:list={['role', { promo: r.promo }]}>
+                <div class="rh">
+                  <h3>{r.title}</h3>
+                  {r.promo && <span class="tag mono">▲ promoted</span>}
+                  {j.roles.length > 1 && <span class="when mono">{r.period}</span>}
+                </div>
+                {r.note && <p class="note">{r.note}</p>}
+                {r.items.length > 0 && (
+                  <ul class="proj">
+                    {r.items.map((it) => (
+                      <li>
+                        <a href={it.href}>{it.title} <span aria-hidden="true">→</span></a>
+                        {it.detail && <span class="detail">{it.detail}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
+
+    <aside class="side">
+      <div class="box" style="--c: var(--br-oss)">
+        <p class="bh mono"><span class="ref">open source</span><span class="when">since 2014</span></p>
+        <ul class="oss">
+          {lncrawl && (
+            <li>
+              <a href={lncrawl.url} target="_blank" rel="noopener"><b>{lncrawl.name}</b></a>
+              <span class="meta mono">★ <span data-gh-stars={lncrawl.githubRepo}>{fmt(lncrawl.stars)}</span> · {lncrawl.since}</span>
+            </li>
+          )}
+          {hashlib && (
+            <li>
+              <a href="#products"><b>bitanon.dev</b></a>
+              <span class="meta mono">160/160 pub points</span>
+            </li>
+          )}
+          {others.map((o) => (
+            <li>
+              <a href={o.url} target="_blank" rel="noopener">{o.name}</a>
+              <span class="meta mono">{o.githubRepo && <>★ <span data-gh-stars={o.githubRepo}>{fmt(o.stars)}</span> · </>}{o.since}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="box" style="--c: var(--br-research)">
+        <p class="bh mono"><span class="ref">research</span><span class="when">{recognition.publication.venue}</span></p>
+        <p class="rt">License plate recognition for Bangladeshi vehicles</p>
+        <p class="links mono">
+          <a href={recognition.publication.url} target="_blank" rel="noopener">DOI ↗</a>
+          {alprbd && <a href={alprbd.url} target="_blank" rel="noopener">code · ★ <span data-gh-stars={alprbd.githubRepo}>{fmt(alprbd.stars)}</span> ↗</a>}
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+  /* Draw the rail and fade the jobs in as they scroll into view; everything is visible without JS */
+  const root = document.querySelector<HTMLElement>('[data-career]');
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    root.classList.add('draw');
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))),
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    root.querySelectorAll('.job, .box').forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .career { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }
+  .cmd { color: var(--muted); font-size: 13px; }
+  .cmd b { color: var(--ok); font-weight: 500; }
+  h2 { font-size: clamp(26px, 6vw, 68px); font-weight: 800; letter-spacing: -0.04em; margin: 12px 0 24px; }
+  .cgrid { display: grid; gap: 28px; }
+  @media (min-width: 1000px) { .cgrid { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; } }
+
+  /* Employer blocks on a rail */
+  .jobs { list-style: none; margin: 0; padding: 0 0 0 20px; border-left: 2px solid var(--line); display: grid; gap: 26px; position: relative; }
+  .job { position: relative; }
+  .job::before { content: ''; position: absolute; left: -28px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--c); box-sizing: border-box; }
+  .job:first-child::before { background: var(--c); }
+  .jh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+  a.ref:hover { background: var(--c); color: var(--bg); }
+  .when { font-size: 12px; color: var(--muted); }
+  .roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .rh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .rh h3 { font: 600 17px/1.3 var(--font-sans); letter-spacing: 0; margin: 0; }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 6px; color: #111; background: linear-gradient(90deg, #ff7a59, #c792ea); font-size: 11px; font-weight: 600; line-height: 1.7; }
+  .note { margin: 4px 0 0; color: var(--text-2); font-size: 14.5px; max-width: 62ch; }
+  .proj { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+  .proj li { font-size: 15px; }
+  .proj a { color: var(--text); text-decoration: underline; text-decoration-color: var(--c); text-underline-offset: 3px; }
+  .proj a:hover { color: var(--c); }
+  .proj a span { color: var(--c); text-decoration: none; display: inline-block; }
+  .detail { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  /* Side column */
+  .side { display: grid; gap: 16px; }
+  @media (min-width: 1000px) { .side { position: sticky; top: 80px; } }
+  .box { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 16px; }
+  .bh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+  .oss { list-style: none; margin: 0; padding: 0; display: grid; }
+  .oss li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+  .oss li:first-child { border-top: 0; padding-top: 0; }
+  .oss a { color: var(--text); }
+  .oss a:hover { color: var(--c); text-decoration: underline; }
+  .oss b { font-weight: 600; }
+  .meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .rt { margin: 0; font-weight: 600; font-size: 15px; }
+  .links { display: flex; gap: 14px; margin: 8px 0 0; font-size: 12.5px; }
+  .links a { color: var(--ok); }
+  .links a:hover { text-decoration: underline; }
+
+  /* Draw-in */
+  .career:global(.draw) .jobs { border-left-color: transparent; }
+  .career:global(.draw) .jobs::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; width: 2px; background: var(--line); transform: scaleY(0); transform-origin: top; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .career:global(.draw) .jobs:has(:global(.in))::before { transform: scaleY(1); }
+  .career:global(.draw) .job, .career:global(.draw) .box { opacity: 0; transform: translateY(8px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .career:global(.draw) :global(.in) { opacity: 1 !important; transform: none !important; }
+</style>

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Career from '../components/Career.astro';
 import photo from '../assets/photo.jpg';
 import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products as productsSrc, bitanonApps as bitanonAppsSrc, featuredApp } from '../data/site';
 import { liveStars, liveDownloads, liveLikes } from '../data/live';
@@ -15,30 +16,6 @@ const bitanonApps = await Promise.all(bitanonAppsSrc.map(async (a) => ({ ...a, d
 const fmtK = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K` : String(n));
 const totalDownloads = [...products, ...bitanonApps].reduce((a, p) => a + (p.downloads ?? 0), 0);
 
-type Proof = { href: string; parts: { strong?: string; text?: string; gh?: string; pub?: string }[]; source: string };
-type Commit = {
-  branch: string;
-  when: string;
-  title: string;
-  text: string;
-  href?: string;
-  linkLabel?: string;
-  proofs?: Proof[];
-  ongoing: boolean;
-  start: number;
-  rank: number;
-  level?: number;
-  promo?: boolean;
-  /** Graph lane: 0 main, 1 jobs, 2 open source */
-  lane?: number;
-  /** Short date for the collapsed row */
-  short?: string;
-  role?: string;
-  chip?: { gh?: string; pub?: string; strong?: string; text: string };
-  tag?: string;
-  bullets?: { title: string; href?: string; sub?: string[] }[];
-};
-
 const work = (await getCollection('work')).filter((w) => w.data.featured);
 const oss = await Promise.all(
   (await getCollection('oss')).map(async (o) => ({
@@ -48,159 +25,12 @@ const oss = await Promise.all(
 );
 const experience = await getCollection('experience');
 const firstYear = (s: string) => Number(s.match(/\d{4}/)?.[0] ?? 0);
-const isOngoing = (s: string) => /now|present/i.test(s);
-
-/* Jobs: one timeline entry per role. Projects done in a role are bullets, not entries. */
-const commits: Commit[] = [];
-for (const job of experience) {
-  const { branch, roles } = job.data;
-  if (!branch) continue;
-  const projects = work.filter((w) => w.data.branch === branch);
-  roles.forEach((r, i) => {
-    const latest = i === 0;
-    const earliest = i === roles.length - 1;
-    // Work marked level 1 was done after the promotion; everything else belongs to the first role
-    const mine = projects.filter((w) => (latest && w.data.level === 1) || (earliest && w.data.level !== 1));
-    const lvl = (n?: number) => (n === 1 ? 1 : 0);
-    const bullets = mine.map((w) => ({
-      // Drop the company name the entry already shows: "AlgoMatrix: sole engineer…" → "Sole engineer…"
-      title: w.data.logTitle ?? w.data.title.replace(/^(group\.one|Smarter AI|AlgoMatrix:)\s+(.)/, (_, _co, ch) => ch.toUpperCase()),
-      href: `/work/${w.id}/`,
-      sub: w.data.commits?.filter((sc) => lvl(sc.level) === lvl(w.data.level)).map((sc) => sc.title),
-    }));
-    // A project's commits from the other role show there as their own bullets, linking to the case study
-    for (const w of projects)
-      for (const sc of w.data.commits ?? [])
-        if (lvl(sc.level) !== lvl(w.data.level) && ((latest && lvl(sc.level) === 1) || (earliest && lvl(sc.level) === 0)))
-          bullets.push({ title: sc.title, href: `/work/${w.id}/`, sub: undefined });
-    const prev = roles[i + 1];
-    commits.push({
-      branch,
-      when: r.period,
-      title: r.title,
-      text: prev ? r.note ?? '' : '',
-      role: prev ? `from ${prev.title}` : undefined,
-      promo: !!prev,
-      short: r.period,
-      ongoing: isOngoing(r.period),
-      start: firstYear(r.period),
-      rank: job.data.order * 10 + i,
-      lane: 1,
-      bullets,
-    });
-  });
-}
 
 const lncrawl = oss.find((o) => o.id === 'lightnovel-crawler')?.data;
-if (lncrawl) {
-  commits.push({
-    branch: 'oss',
-    when: '2017 – now · lncrawl',
-    title: lncrawl.name,
-    lane: 2,
-    chip: { gh: lncrawl.githubRepo, strong: lncrawl.stars?.toLocaleString('en-US'), text: 'stars · 480+ contributors' },
-    text: 'An open-source web scraping and e-book generation tool in Python. It began as my side project and is now maintained with a community of contributors.',
-    proofs: [{
-      href: lncrawl.url,
-      parts: [
-        { gh: lncrawl.githubRepo, strong: lncrawl.stars?.toLocaleString('en-US') },
-        { text: 'stars ·' },
-        { strong: '480+' },
-        { text: 'contributors' },
-      ],
-      source: 'GitHub',
-    }],
-    ongoing: true,
-    start: 2017,
-    rank: 10,
-  });
-}
-
-const hashlib = oss.find((o) => o.id === 'hashlib')?.data;
-const bitanon = orgs.find((o) => o.id === 'bitanon');
-if (hashlib && bitanon) {
-  commits.push({
-    branch: 'oss',
-    when: 'ongoing · bitanon.dev',
-    title: 'bitanon.dev: pure-Dart cryptography',
-    lane: 2,
-    short: 'ongoing',
-    chip: { strong: '160/160', text: 'pub points' },
-    text: 'My open-source studio: hashlib, cipherlib and convertlib, a layered security stack for Dart and Flutter, plus the microbench harness that benchmarks them and apps built on top, like Authenticator.',
-    href: '#products',
-    linkLabel: 'See the products',
-    proofs: [{
-      href: bitanon.url,
-      parts: [{ strong: '160/160' }, { text: 'pub points ·' }, { pub: hashlib.pubPackage, strong: String(hashlib.likes ?? '') }, { text: 'likes on hashlib' }],
-      source: 'pub.dev',
-    }],
-    ongoing: true,
-    start: 2016,
-    rank: 11,
-  });
-}
-
-const ghProof = (d: (typeof oss)[number]['data'], label = 'stars'): Proof => ({
-  href: d.url,
-  parts: [{ gh: d.githubRepo, strong: d.stars?.toLocaleString('en-US') }, { text: label === 'stars' ? 'stars' : `stars · ${label}` }],
-  source: 'GitHub',
-});
-
-for (const o of oss.filter((o) => o.data.since)) {
-  commits.push({
-    branch: 'oss',
-    when: o.data.when ?? String(o.data.since),
-    title: o.data.name,
-    text: o.data.description,
-    lane: 2,
-    chip: { gh: o.data.githubRepo, strong: o.data.stars?.toLocaleString('en-US'), text: 'stars' },
-    proofs: [ghProof(o.data)],
-    ongoing: false,
-    start: o.data.since!,
-    rank: 20 + o.data.order,
-  });
-}
-
-const alprbd = oss.find((o) => o.id === 'alprbd');
-commits.push({
-  branch: 'research',
-  when: '2017 · IEEE ICCIT',
-  title: 'License plate recognition for Bangladeshi vehicles',
-  lane: 0,
-  role: 'IEEE ICCIT 2017',
-  text: 'Co-authored research on an automated system that detects and reads Bangladeshi license plates.',
-  proofs: [
-    { href: recognition.publication.url, parts: [{ text: 'DOI 10.1109/ICCITECHN.2017.8281781' }], source: 'IEEE Xplore' },
-    ...(alprbd ? [ghProof(alprbd.data, 'code on GitHub')] : []),
-  ],
-  ongoing: false,
-  start: 2017,
-  rank: 99,
-});
-
-commits.sort((a, b) => Number(b.ongoing) - Number(a.ongoing) || b.start - a.start || a.rank - b.rank);
-
-/* Short, stable commit hashes so the log reads like `git log --oneline` */
-const hash = (s: string) => {
-  let h = 2166136261;
-  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return (h >>> 0).toString(16).padStart(8, '0').slice(0, 7);
-};
-for (const c of commits) c.short ??= `${c.start}${c.ongoing ? ' –' : ''}`;
-
-/* Timeline: commits grouped under a year ("now" for ongoing work) */
-const years: { key: string; items: Commit[] }[] = [];
-for (const c of commits) {
-  const key = c.ongoing ? 'now' : String(c.start);
-  const g = years[years.length - 1];
-  if (g && g.key === key) g.items.push(c);
-  else years.push({ key, items: [c] });
-}
 
 const color = Object.fromEntries(branches.map((b) => [b.id, b.color]));
 const label = Object.fromEntries(branches.map((b) => [b.id, b.label]));
 const site = Object.fromEntries(branches.map((b) => [b.id, b.url]));
-const usedBranches = branches.filter((b) => commits.some((c) => c.branch === b.id));
 
 /* Headline: the highlighted words get the gradient */
 const hasHl = profile.headline.includes(profile.headlineHighlight);
@@ -225,8 +55,7 @@ for (const job of [...experience].sort((x, y) => x.data.order - y.data.order)) {
     rows.push({ year: firstYear(r.period), oss: false, segs: [{ c, t: '* ' }, { c: ossC, t: '| ' }, { c: 'var(--muted)', t: `${firstYear(r.period)} ` }, ...(ref ? [{ c, t: ref }] : []), { c: 'var(--text)', t: shortRole(r.title) }] });
   });
 }
-/* Same start year as Lightnovel Crawler's entry in the career log */
-const lncrawlSince = commits.find((c) => c.branch === 'oss' && c.title === lncrawl?.name)?.start;
+const lncrawlSince = lncrawl?.since;
 if (lncrawl && lncrawlSince)
   rows.push({ year: lncrawlSince, oss: true, segs: [{ c: acc, t: '| ' }, { c: ossC, t: '* ' }, { c: 'var(--muted)', t: `${lncrawlSince} ` }, { c: ossC, t: '(lncrawl) ' }, { c: 'var(--text)', t: lncrawl.name }] });
 /* Newest first; on the same year open source goes first */
@@ -275,84 +104,9 @@ const ttyLines: Seg[][] = [
     </figure>
   </section>
 
-  <!-- ============ CAREER LOG ============ -->
-  <section id="career" class="career wrap" aria-labelledby="career-title">
-    <div class="career-head">
-      <h2 id="career-title" class="label">Career</h2>
-      <div class="filters" role="group" aria-label="Filter by branch">
-        <button type="button" class="filter" aria-pressed="true" data-filter="all">all</button>
-        {usedBranches.map((b) => (
-          <button type="button" class="filter" aria-pressed="false" data-filter={b.id} style={`--c:${b.color}`}>
-            <i aria-hidden="true"></i>{b.label}
-          </button>
-        ))}
-      </div>
-    </div>
+  <!-- ============ CAREER ============ -->
+  <Career experience={experience} work={work} oss={oss} />
 
-    <div class="tl" data-tl>
-      <div class="yr head-yr">
-        <p class="y">today</p>
-        <ol class="items">
-          <li class="it head" style="--c: var(--accent)">
-            <p class="m"><span class="ref">HEAD → hire-me</span></p>
-            <h3>merge: your team ← sudipto</h3>
-            <div class="diff mono" aria-label="Status change">
-              <div class="del">- status: heads-down</div>
-              <div class="add">+ status: available</div>
-              <div class="add">+ open_to: full-time, contract, relocation</div>
-            </div>
-          </li>
-        </ol>
-      </div>
-      {years.map((g) => (
-        <div class:list={['yr', { now: g.key === 'now' }]} data-yr>
-          <p class="y">{g.key}</p>
-          <ol class="items">
-            {g.items.map((c) => (
-              <li class:list={['it', { promo: c.promo, small: !c.text || (c.lane === 2 && !c.ongoing && !c.href) }]} data-branch={c.branch} style={`--c:${color[c.branch] ?? 'var(--muted)'}`}>
-                <p class="m">
-                  {c.promo && <span class="tag">▲ promoted</span>}
-                  {c.lane === 1 && site[c.branch] ? (
-                    <a class="ref" href={site[c.branch]} target="_blank" rel="noopener" title={`${label[c.branch]} website`}>{label[c.branch]} <span aria-hidden="true">↗</span></a>
-                  ) : (
-                    <span class="ref">{label[c.branch] ?? c.branch}</span>
-                  )}
-                  {c.role && !c.promo && c.lane !== 1 && <span class="role">{c.role}</span>}
-                  {c.lane === 1 && <span class="when">{c.when}</span>}
-                </p>
-                <h3>{c.href && !c.href.startsWith('#') ? <a href={c.href}>{c.title}</a> : c.title}</h3>
-                {c.promo && c.role && <p class="from mono">{c.role}</p>}
-                {c.text && !(c.lane === 2 && !c.ongoing) && <p class="text">{c.text}</p>}
-                {c.bullets?.length ? (
-                  <ul class="bul">
-                    {c.bullets.map((b) => (
-                      <li>
-                        {b.href ? <a href={b.href}>{b.title}</a> : b.title}
-                        {b.sub?.length ? <ul class="sub">{b.sub.map((t) => <li>{t}</li>)}</ul> : null}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                {(c.proofs?.length || c.href) && (
-                  <p class="links mono">
-                    {c.proofs?.map((proof) => (
-                      <a href={proof.href} target="_blank" rel="noopener">
-                        {proof.parts.map((p) => (p.strong !== undefined ? <b data-gh-stars={p.gh} data-pub-likes={p.pub}>{p.strong}</b> : <span> {p.text} </span>))}
-                        <span class="src">↗</span>
-                      </a>
-                    ))}
-                    {c.href && <a class="go" href={c.href}>{c.href.startsWith('#') ? c.linkLabel : 'Read case study'} →</a>}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- ============ PRODUCTS (bitanon.dev) ============ -->
   <!-- ============ SELECTED WORK ============ -->
   <section id="work" class="work wrap" aria-labelledby="work-title">
     <p class="cmd mono">$ <b>ls</b> ~/work</p>
@@ -510,24 +264,6 @@ const ttyLines: Seg[][] = [
 <script>
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Career timeline: the rail draws down and entries fade in as they scroll into view */
-  const tl = document.querySelector<HTMLElement>('[data-tl]');
-  if (tl && !reduceMotion && 'IntersectionObserver' in window) {
-    tl.classList.add('draw');
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.classList.add('in');
-            io.unobserve(e.target);
-          }
-        }
-      },
-      { rootMargin: '0px 0px -12% 0px' },
-    );
-    tl.querySelectorAll('.yr').forEach((el) => io.observe(el));
-  }
-
   /* Hero terminal: types the command, then prints the log line by line. The full text is already there without JS */
   const tty = document.querySelector<HTMLElement>('[data-tty]');
   if (tty && !reduceMotion) {
@@ -555,16 +291,6 @@ const ttyLines: Seg[][] = [
     setTimeout(type, 500);
   }
 
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter');
-  const items = document.querySelectorAll<HTMLElement>('.it[data-branch]');
-  buttons.forEach((btn) =>
-    btn.addEventListener('click', () => {
-      const f = btn.dataset.filter;
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      items.forEach((el) => (el.hidden = f !== 'all' && el.dataset.branch !== f));
-      document.querySelectorAll<HTMLElement>('[data-yr]').forEach((y) => (y.hidden = !y.querySelector('.it:not([hidden])')));
-    }),
-  );
 </script>
 
 <style>
@@ -619,79 +345,7 @@ const ttyLines: Seg[][] = [
   @media (max-width: 420px) { .tty { font-size: 11px; padding: 10px 12px; } }
   .tty :global(.caret) { display: inline-block; width: 7px; height: 14px; background: var(--ok); vertical-align: -2px; margin-left: 1px; }
 
-  @keyframes ping {
-    0% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 3px rgba(255, 122, 89, 0.55); }
-    80%, 100% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 14px rgba(255, 122, 89, 0); }
-  }
-  @media (prefers-reduced-motion: reduce) { h1 .hl, .head .dot { animation: none; } }
-
-  /* Career */
-  .career-head { position: sticky; top: 56px; z-index: 5; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; align-items: center; gap: 16px; transition: border-color 0.2s; }
-  /* Transparent at rest so the page background shows through; once stuck under the header it becomes a full-width frosted strip like the header */
-  .career-head::before { content: ''; position: absolute; z-index: -1; top: -1px; bottom: -1px; left: 50%; width: 100vw; transform: translateX(-50%); background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity 0.2s; }
-  /* body is zoomed 1.2× from 1800px (global.css), so 100vw would overflow there */
-  @media (min-width: 1800px) { .career-head::before { width: calc(100vw / 1.2); } }
-  .career-head.stuck { border-color: transparent; }
-  .career-head.stuck::before { opacity: 1; }
-  .filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
-  .filters::-webkit-scrollbar { display: none; }
-  .filter {
-    flex: none; cursor: pointer; padding: 6px 12px; border-radius: 999px;
-    border: 1px solid var(--line); background: transparent; color: var(--muted);
-    font: 12.5px/1.2 var(--font-mono);
-  }
-  .filter i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 7px; }
-  .filter[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
-
-  /* Career timeline (year rail) */
-  .tl { padding: 20px 0 clamp(48px, 7vw, 80px); }
-  .yr { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 0 16px; }
-  @media (min-width: 900px) { .yr { grid-template-columns: 120px minmax(0, 1fr); gap: 0 28px; } }
-  .y { font: 800 22px/1 var(--font-display); letter-spacing: -0.03em; color: var(--line-strong); padding-top: 4px; text-align: right; }
-  @media (min-width: 900px) { .y { font-size: 34px; position: sticky; top: 130px; align-self: start; } }
-  .head-yr .y { font: 500 12px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-top: 8px; }
-  .yr.now .y { background: linear-gradient(180deg, #ff7a59, #c792ea); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .items { position: relative; border-left: 2px solid var(--line); padding: 0 0 28px 22px; display: grid; gap: 22px; }
-  .it { position: relative; max-width: 680px; }
-  .it::before { content: ''; position: absolute; left: -30px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--c); box-sizing: border-box; }
-  .it.head::before { background: var(--c); animation: ping 2.2s ease-out infinite; }
-  .it.promo::before { left: -31px; width: 16px; height: 16px; border: 0; background: linear-gradient(135deg, #ff7a59, #c792ea); box-shadow: 0 0 0 3px var(--bg); }
-  .m { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
-  .role { display: inline-block; padding: 1px 9px; border-radius: 6px; border: 1px solid var(--line-strong); color: var(--text-2); font: 500 11.5px/1.6 var(--font-mono); }
-  .tag { display: inline-block; padding: 1px 9px; border-radius: 6px; color: #111; background: linear-gradient(90deg, #ff7a59, #c792ea); font: 600 11.5px/1.6 var(--font-mono); }
-  .when { font: 12px var(--font-mono); color: var(--muted); }
-  .it h3 { font: 600 17px/1.3 var(--font-sans); letter-spacing: 0; }
-  .it h3 a:hover { color: var(--c); }
-  .it.head h3 { font: 800 clamp(22px, 3vw, 28px)/1.15 var(--font-display); letter-spacing: -0.02em; }
-  .from { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .text { color: var(--text-2); font-size: 15px; margin-top: 4px; }
-  .bul { margin-top: 8px; display: grid; gap: 3px; }
-  .bul > li { position: relative; padding-left: 16px; color: var(--text); font-size: 15px; }
-  .bul a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: color 0.2s, text-decoration-color 0.2s; }
-  .bul a:hover { color: var(--c); text-decoration-color: var(--c); }
-  .sub { margin-top: 3px; display: grid; gap: 2px; }
-  .sub li { color: var(--text-2); font-size: 13.5px; padding-left: 14px; position: relative; }
-  .sub li::before { content: '·'; position: absolute; left: 2px; color: var(--muted); }
-  .bul > li::before { content: '+'; position: absolute; left: 0; color: var(--c); font-family: var(--font-mono); }
-  .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
-  .links a { transition: color 0.2s; }
-  .links a:hover { color: var(--text); }
-  .links b { color: var(--text); font-weight: 600; }
-  .links .src { color: var(--ok); }
-  .links .go { color: var(--c); }
-  .it.small h3 { font-size: 15px; }
-  .it.small .links { margin-top: 2px; }
-  .diff { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 13px; max-width: 640px; }
-  .diff div { padding: 5px 12px; }
-  .diff .del { background: var(--del-bg); color: var(--del); }
-  .diff .add { background: var(--add-bg); color: var(--ok); }
-
-  /* Draw-in (JS + motion only): the rail grows down, then entries fade in */
-  .tl:global(.draw) .items { border-left-color: transparent; }
-  .tl:global(.draw) .items::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; width: 2px; background: var(--line); transform: scaleY(0); transform-origin: top; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .tl:global(.draw) .yr:global(.in) .items::before { transform: scaleY(1); }
-  .tl:global(.draw) .it { opacity: 0; transform: translateX(10px); transition: opacity 0.5s ease 0.25s, transform 0.5s ease 0.25s; }
-  .tl:global(.draw) .yr:global(.in) .it { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { h1 .hl { animation: none; } }
 
   /* Products */
   .work { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }

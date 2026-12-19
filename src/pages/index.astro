@@ -51,8 +51,8 @@ for (const job of [...experience].sort((x, y) => x.data.order - y.data.order)) {
   const c = color[branch] ?? 'var(--muted)';
   roles.forEach((r, i) => {
     const promoted = i < roles.length - 1;
-    const ref = i === 0 ? (promoted ? `(${branch}, tag: promoted) ` : `(${branch}) `) : promoted ? '(tag: promoted) ' : '';
-    rows.push({ year: firstYear(r.period), oss: false, segs: [{ c, t: '* ' }, { c: ossC, t: '| ' }, { c: 'var(--muted)', t: `${firstYear(r.period)} ` }, ...(ref ? [{ c, t: ref }] : []), { c: 'var(--text)', t: shortRole(r.title) }] });
+    const ref = promoted ? `(${branch}, tag: promoted) ` : `(${branch}) `;
+    rows.push({ year: firstYear(r.period), oss: false, segs: [{ c, t: '* ' }, { c: ossC, t: '| ' }, { c: 'var(--muted)', t: `${firstYear(r.period)} ` }, { c, t: ref }, { c: 'var(--text)', t: shortRole(r.title) }] });
   });
 }
 const lncrawlSince = lncrawl?.since;

@@ -114,7 +114,7 @@ const fmt = (n?: number) => n?.toLocaleString('en-US');
         <ul class="oss">
           {lncrawl && (
             <li>
-              <a href={lncrawl.url} target="_blank" rel="noopener"><b>{lncrawl.name}</b></a>
+              <a href={lncrawl.url} target="_blank" rel="noopener">{lncrawl.name}</a>
               <span class="meta mono">★ <span data-gh-stars={lncrawl.githubRepo}>{fmt(lncrawl.stars)}</span> · {lncrawl.since}</span>
             </li>
           )}
@@ -190,7 +190,6 @@ const fmt = (n?: number) => n?.toLocaleString('en-US');
   .oss li:first-child { border-top: 0; padding-top: 0; }
   .oss a { color: var(--text); }
   .oss a:hover { color: var(--c); text-decoration: underline; }
-  .oss b { font-weight: 600; }
   .meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .rt { margin: 0; font-weight: 600; font-size: 15px; }
   .links { display: flex; gap: 14px; margin: 8px 0 0; font-size: 12.5px; }

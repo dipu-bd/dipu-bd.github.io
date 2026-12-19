@@ -57,9 +57,8 @@ const jobs = [...experience]
     };
   });
 
-/* Open source: the two long-running projects first, then the rest newest first */
+/* Open source: Lightnovel Crawler first, then the rest newest first */
 const lncrawl = oss.find((o) => o.id === 'lightnovel-crawler')?.data;
-const hashlib = oss.find((o) => o.id === 'hashlib')?.data;
 const others = oss
   .filter((o) => o.data.since && o.id !== 'lightnovel-crawler')
   .sort((a, b) => b.data.since! - a.data.since! || a.data.order - b.data.order)
@@ -117,12 +116,6 @@ const fmt = (n?: number) => n?.toLocaleString('en-US');
             <li>
               <a href={lncrawl.url} target="_blank" rel="noopener"><b>{lncrawl.name}</b></a>
               <span class="meta mono">★ <span data-gh-stars={lncrawl.githubRepo}>{fmt(lncrawl.stars)}</span> · {lncrawl.since}</span>
-            </li>
-          )}
-          {hashlib && (
-            <li>
-              <a href="#products"><b>bitanon.dev</b></a>
-              <span class="meta mono">160/160 pub points</span>
             </li>
           )}
           {others.map((o) => (

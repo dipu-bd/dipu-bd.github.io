@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import photo from '../assets/photo.jpg';
 import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products, bitanonApps, featuredApp } from '../data/site';
 
 const fmtK = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K` : String(n));
@@ -219,7 +221,7 @@ const ttyLines = [
       </div>
     </div>
     <figure class="me">
-      <img src={profile.photo} alt={`Portrait of ${profile.name}`} width="800" height="800" />
+      <Picture src={photo} formats={['avif', 'webp']} widths={[176, 264, 480]} sizes="(min-width: 900px) 240px, 88px" alt={`Portrait of ${profile.name}`} loading="eager" fetchpriority="high" />
       <figcaption><b>{profile.name}</b>{profile.title}, group.one · {profile.location}</figcaption>
     </figure>
   </section>

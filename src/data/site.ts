@@ -20,7 +20,7 @@ export const profile = {
   /** Set to '' to hide every "Book a call" button */
   bookingUrl: 'https://calendly.com/sudipto-chandra/15min',
   resume: '/Sudipto-Chandra-Resume.pdf',
-  /** Put a square photo at public/photo.jpg and set this to '/photo.jpg' */
+  /** Public URL of the portrait. The home page renders an optimized copy from src/assets/photo.jpg */
   photo: '/photo.jpg',
   links: {
     github: 'https://github.com/dipu-bd',

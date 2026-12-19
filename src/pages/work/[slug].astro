@@ -30,7 +30,8 @@ const c = branch?.color ?? 'var(--accent)';
       <h1>{d.title}</h1>
       <p class="summary">{d.summary}</p>
       <dl class="facts mono">
-        <div><dt>Company</dt><dd>{d.company}</dd></div>
+        <div><dt>Company</dt><dd>{branch?.url ? <a href={branch.url} target="_blank" rel="noopener">{d.company} ↗</a> : d.company}</dd></div>
+        {d.product && <div><dt>Product</dt><dd><a href={d.product.url} target="_blank" rel="noopener">{d.product.name} ↗</a></dd></div>}
         <div><dt>Role</dt><dd>{d.role}</dd></div>
         <div><dt>When</dt><dd>{d.period}</dd></div>
       </dl>

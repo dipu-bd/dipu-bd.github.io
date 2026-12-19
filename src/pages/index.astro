@@ -196,6 +196,7 @@ for (const c of commits) {
 
 const color = Object.fromEntries(branches.map((b) => [b.id, b.color]));
 const label = Object.fromEntries(branches.map((b) => [b.id, b.label]));
+const site = Object.fromEntries(branches.map((b) => [b.id, b.url]));
 const usedBranches = branches.filter((b) => commits.some((c) => c.branch === b.id));
 
 /* Headline: the highlighted words get the gradient */
@@ -285,7 +286,11 @@ const ttyLines = [
               <li class:list={['it', { promo: c.promo, small: !c.text || (c.lane === 2 && !c.ongoing && !c.href) }]} data-branch={c.branch} style={`--c:${color[c.branch] ?? 'var(--muted)'}`}>
                 <p class="m">
                   {c.promo && <span class="tag">▲ promoted</span>}
-                  <span class="ref">{label[c.branch] ?? c.branch}</span>
+                  {c.lane === 1 && site[c.branch] ? (
+                    <a class="ref" href={site[c.branch]} target="_blank" rel="noopener" title={`${label[c.branch]} website`}>{label[c.branch]} <span aria-hidden="true">↗</span></a>
+                  ) : (
+                    <span class="ref">{label[c.branch] ?? c.branch}</span>
+                  )}
                   {c.role && !c.promo && c.lane !== 1 && <span class="role">{c.role}</span>}
                   {c.lane === 1 && <span class="when">{c.when}</span>}
                 </p>

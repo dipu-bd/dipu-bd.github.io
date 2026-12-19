@@ -45,10 +45,10 @@ export const shippedAt = [
  * Colours are CSS tokens (src/styles/global.css) so each theme can tune them.
  * `kind: 'oss'` entries come from the open-source orgs below.
  */
-export const branches = [
-  { id: 'group.one', label: 'group.one', color: 'var(--br-groupone)' },
-  { id: 'smarter-ai', label: 'Smarter AI', color: 'var(--br-smarter)' },
-  { id: 'tigerit', label: 'TigerIT', color: 'var(--br-tigerit)' },
+export const branches: { id: string; label: string; color: string; url?: string }[] = [
+  { id: 'group.one', label: 'group.one', color: 'var(--br-groupone)', url: 'https://www.one.com' },
+  { id: 'smarter-ai', label: 'Smarter AI', color: 'var(--br-smarter)', url: 'https://smarterai.camera/' },
+  { id: 'tigerit', label: 'TigerIT', color: 'var(--br-tigerit)', url: 'https://www.tigerit.com/' },
   { id: 'contract', label: 'Contract', color: 'var(--br-contract)' },
   { id: 'algomatrix', label: 'AlgoMatrix', color: 'var(--br-algomatrix)' },
   { id: 'oss', label: 'Open source', color: 'var(--br-oss)' },

@@ -2,6 +2,7 @@
 title: group.one Website Builder
 summary: Feature and performance work on a website builder serving 2M+ customers, from AI writing tools to a blog platform adopted by 30,000+ customers in its first year.
 company: group.one (one.com)
+product: { name: Website Builder, url: 'https://www.one.com/en-gb/websitebuilder/' }
 role: Senior Software Engineer
 period: 2024 – now
 sector: SaaS · 2M+ customers

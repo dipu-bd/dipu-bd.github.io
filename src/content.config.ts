@@ -14,6 +14,8 @@ const work = defineCollection({
     sector: z.string(),
     sectorKind: z.enum(['private', 'public', 'finance', 'media']),
     stack: z.array(z.string()),
+    /** Optional public product page, shown next to the company on the case study */
+    product: z.object({ name: z.string(), url: z.string().url() }).optional(),
     /** One plain sentence for the commit log on the home page. Keep unverifiable numbers out of it. */
     logline: z.string(),
     /** Branch id from src/data/site.ts → branches */

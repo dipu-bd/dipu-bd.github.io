@@ -21,7 +21,7 @@ const { Content } = await render(entry);
 const branch = branches.find((b) => b.id === d.branch);
 const c = branch?.color ?? 'var(--accent)';
 ---
-<Base title={`${d.title} · ${profile.name}`} description={d.summary} type="article">
+<Base title={`${d.title} · ${profile.name}`} description={d.summary} type="article" funding={false}>
   <article style={`--c:${c}`}>
     <header class="wrap cs-head">
       <a class="back mono" href="/#career">← git log</a>

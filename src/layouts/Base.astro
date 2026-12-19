@@ -10,12 +10,15 @@ interface Props {
   title?: string;
   description?: string;
   type?: 'website' | 'profile' | 'article';
+  /** Show the sponsor strip; case-study pages turn it off */
+  funding?: boolean;
 }
 
 const {
   title = `${profile.name} · ${profile.title}`,
   description = 'Sudipto Chandra is a Dubai-based senior software engineer with 9+ years building web platforms, real-time video and identity systems. Open to full-time roles and contract work.',
   type = 'profile',
+  funding = true,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -83,7 +86,7 @@ const personLd = {
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <FundingBanner />
+    {funding && <FundingBanner />}
     <Header />
     <main id="main">
       <slot />

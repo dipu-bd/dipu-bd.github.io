@@ -206,17 +206,38 @@ const usedBranches = branches.filter((b) => commits.some((c) => c.branch === b.i
 const hasHl = profile.headline.includes(profile.headlineHighlight);
 const [hlBefore, hlAfter] = hasHl ? profile.headline.split(profile.headlineHighlight) : [profile.headline, ''];
 
-/* Hero terminal: a short coloured `git log --graph`, typed out by the script below */
-const pad = (s: string, n: number) => (s.length >= n ? s : s + ' '.repeat(n - s.length));
-const short = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
-const ttyLines = [
-  { c: 'var(--muted)', t: '$ git log --graph --oneline' },
-  { c: 'var(--accent)', t: '* (HEAD) merge: your team <- sudipto' },
-  ...commits
-    .filter((c) => c.branch !== 'research' && c.short !== '')
-    .slice(0, 7)
-    .map((c) => ({ c: color[c.branch] ?? 'var(--muted)', t: `| * ${pad(c.branch, 11)}${short(c.title.replace(/^group\.one /, ''), 24)}` })),
-  { c: 'var(--muted)', t: '* initial commit (2017)' },
+/* Hero terminal: `git log --graph --decorate` built from the career data.
+   Lane 1 (left) is main plus the jobs, lane 2 (right) is open source running alongside. */
+type Seg = { c: string; t: string };
+const acc = 'var(--accent)';
+const ossC = color.oss ?? 'var(--muted)';
+const shortRole = (t: string) => t.replace('Senior Software Engineer', 'Senior SWE').replace('Build & Release Engineer', 'Build & Release Eng');
+const thisYear = String(new Date().getFullYear());
+type Row = { year: number; oss: boolean; segs: Seg[] };
+const rows: Row[] = [];
+for (const job of [...experience].sort((x, y) => x.data.order - y.data.order)) {
+  const { branch, roles } = job.data;
+  if (!branch || branch === 'contract') continue;
+  const c = color[branch] ?? 'var(--muted)';
+  roles.forEach((r, i) => {
+    const promoted = i < roles.length - 1;
+    const ref = i === 0 ? (promoted ? `(${branch}, tag: promoted) ` : `(${branch}) `) : promoted ? '(tag: promoted) ' : '';
+    rows.push({ year: firstYear(r.period), oss: false, segs: [{ c, t: '* ' }, { c: ossC, t: '| ' }, { c: 'var(--muted)', t: `${firstYear(r.period)} ` }, ...(ref ? [{ c, t: ref }] : []), { c: 'var(--text)', t: shortRole(r.title) }] });
+  });
+}
+/* Same start year as Lightnovel Crawler's entry in the career log */
+const lncrawlSince = commits.find((c) => c.branch === 'oss' && c.title === lncrawl?.name)?.start;
+if (lncrawl && lncrawlSince)
+  rows.push({ year: lncrawlSince, oss: true, segs: [{ c: acc, t: '| ' }, { c: ossC, t: '* ' }, { c: 'var(--muted)', t: `${lncrawlSince} ` }, { c: ossC, t: '(lncrawl) ' }, { c: 'var(--text)', t: lncrawl.name }] });
+/* Newest first; on the same year open source goes first */
+rows.sort((x, y) => y.year - x.year || Number(y.oss) - Number(x.oss));
+const ttyLines: Seg[][] = [
+  [{ c: acc, t: '*   ' }, { c: 'var(--muted)', t: `${thisYear} ` }, { c: acc, t: '(HEAD → main) ' }, { c: 'var(--text)', t: 'merge: your team ← sudipto' }],
+  [{ c: acc, t: '|' }, { c: ossC, t: '\\' }],
+  [{ c: acc, t: '| ' }, { c: ossC, t: '* ' }, { c: 'var(--muted)', t: `${thisYear} ` }, { c: ossC, t: '(bitanon.dev) ' }, { c: 'var(--text)', t: 'pure-Dart crypto' }],
+  ...rows.map((r) => r.segs),
+  [{ c: acc, t: '|' }, { c: ossC, t: '/' }],
+  [{ c: 'var(--muted)', t: `* ${firstYear(recognition.education.period)} init: ` }, { c: 'var(--text)', t: 'B.Sc. CSE, SUST' }],
 ];
 ---
 <Base>
@@ -243,7 +264,9 @@ const ttyLines = [
       </div>
       <div class="term" aria-hidden="true">
         <div class="term-bar"><i></i><i></i><i></i></div>
-        <pre class="tty" data-tty>{ttyLines.map((l) => <span style={`color:${l.c}`}>{l.t + '\n'}</span>)}</pre>
+        <pre class="tty" data-tty><span class="ln cmdl">$ git log --graph --decorate --oneline</span>{'\n'}{ttyLines.map((l) => (
+          <><span class="ln">{l.map((g) => <span style={`color:${g.c}`}>{g.t}</span>)}</span>{'\n'}</>
+        ))}</pre>
       </div>
     </div>
     <figure class="me">
@@ -505,33 +528,31 @@ const ttyLines = [
     tl.querySelectorAll('.yr').forEach((el) => io.observe(el));
   }
 
-  /* Hero terminal types out its lines once; the full text is already there without JS */
+  /* Hero terminal: types the command, then prints the log line by line. The full text is already there without JS */
   const tty = document.querySelector<HTMLElement>('[data-tty]');
   if (tty && !reduceMotion) {
-    const lines = [...tty.querySelectorAll('span')].map((s) => ({ c: s.style.color, t: s.textContent!.replace(/\n$/, '') }));
     tty.style.minHeight = `${tty.offsetHeight}px`;
-    tty.textContent = '';
-    let li = 0;
-    let ci = 0;
-    let done = '';
-    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const step = () => {
-      if (li >= lines.length) {
-        tty.innerHTML = done;
-        return;
-      }
-      const l = lines[li];
-      ci++;
-      const cur = `${done}<span style="color:${l.c}">${esc(l.t.slice(0, ci))}</span>`;
-      tty.innerHTML = `${cur}<span class="caret"></span>`;
-      if (ci >= l.t.length) {
-        done = `${cur}\n`;
-        li++;
-        ci = 0;
-        setTimeout(step, li === 1 ? 280 : 90);
-      } else setTimeout(step, li === 0 ? 40 : 9);
+    const cmd = tty.querySelector<HTMLElement>('.cmdl')!;
+    const lines = [...tty.querySelectorAll<HTMLElement>('.ln:not(.cmdl)')];
+    const text = cmd.textContent!;
+    const caret = document.createElement('span');
+    caret.className = 'caret';
+    lines.forEach((l) => (l.style.visibility = 'hidden'));
+    cmd.textContent = '';
+    cmd.after(caret);
+    let i = 0;
+    const type = () => {
+      cmd.textContent = text.slice(0, ++i);
+      if (i < text.length) setTimeout(type, 28);
+      else setTimeout(() => show(0), 280);
     };
-    setTimeout(step, 500);
+    const show = (n: number) => {
+      if (n >= lines.length) return caret.remove();
+      lines[n].style.visibility = '';
+      lines[n].after(caret);
+      setTimeout(() => show(n + 1), 80);
+    };
+    setTimeout(type, 500);
   }
 
   const buttons = document.querySelectorAll<HTMLButtonElement>('.filter');
@@ -594,6 +615,8 @@ const ttyLines = [
   .term-bar { display: flex; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
   .term-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); }
   .tty { margin: 0; padding: 12px 14px; font: 12px/1.7 var(--font-mono); color: var(--text-2); white-space: pre; overflow-x: auto; }
+  .tty .cmdl { color: var(--muted); }
+  @media (max-width: 420px) { .tty { font-size: 11px; padding: 10px 12px; } }
   .tty :global(.caret) { display: inline-block; width: 7px; height: 14px; background: var(--ok); vertical-align: -2px; margin-left: 1px; }
 
   @keyframes ping {

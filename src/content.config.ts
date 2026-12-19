@@ -18,6 +18,8 @@ const work = defineCollection({
     product: z.object({ name: z.string(), url: z.string().url() }).optional(),
     /** One plain sentence for the commit log on the home page. Keep unverifiable numbers out of it. */
     logline: z.string(),
+    /** Optional shorter name for the bullet in the career log (defaults to `title`) */
+    logTitle: z.string().optional(),
     /** Branch id from src/data/site.ts → branches */
     branch: z.string(),
     /** 1 = done after a promotion; drawn on the inner line of the company's lane */

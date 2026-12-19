@@ -61,15 +61,18 @@ for (const job of experience) {
     const earliest = i === roles.length - 1;
     // Work marked level 1 was done after the promotion; everything else belongs to the first role
     const mine = projects.filter((w) => (latest && w.data.level === 1) || (earliest && w.data.level !== 1));
+    const lvl = (n?: number) => (n === 1 ? 1 : 0);
     const bullets = mine.map((w) => ({
       // Drop the company name the entry already shows: "AlgoMatrix: sole engineer…" → "Sole engineer…"
-      title: w.data.title.replace(/^(group\.one|Smarter AI|AlgoMatrix:)\s+(.)/, (_, _co, ch) => ch.toUpperCase()),
+      title: w.data.logTitle ?? w.data.title.replace(/^(group\.one|Smarter AI|AlgoMatrix:)\s+(.)/, (_, _co, ch) => ch.toUpperCase()),
       href: `/work/${w.id}/`,
-      sub: w.data.commits?.filter((sc) => sc.level !== 1).map((sc) => sc.title),
+      sub: w.data.commits?.filter((sc) => lvl(sc.level) === lvl(w.data.level)).map((sc) => sc.title),
     }));
-    if (latest)
-      for (const w of projects)
-        for (const sc of w.data.commits ?? []) if (sc.level === 1) bullets.push({ title: sc.title, href: `/work/${w.id}/`, sub: undefined });
+    // A project's commits from the other role show there as their own bullets, linking to the case study
+    for (const w of projects)
+      for (const sc of w.data.commits ?? [])
+        if (lvl(sc.level) !== lvl(w.data.level) && ((latest && lvl(sc.level) === 1) || (earliest && lvl(sc.level) === 0)))
+          bullets.push({ title: sc.title, href: `/work/${w.id}/`, sub: undefined });
     const prev = roles[i + 1];
     commits.push({
       branch,

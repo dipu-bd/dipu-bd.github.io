@@ -398,8 +398,12 @@ const ttyLines = [
         </li>
         <li>
           <span class="mono">Competitive programming</span>
-          <p>{recognition.contests[0].place} place, {recognition.contests[0].event}</p>
-          <p class="muted">{recognition.icpcSeasons}</p>
+          {recognition.icpc.map((r, i) => (
+            <p class={i ? 'muted' : undefined}>
+              {r.place} place, {r.event}
+              <a class="mono icpc-src" href={r.url} target="_blank" rel="noopener" aria-label={`ICPC standings: ${r.place} place, ${r.event}, team ${r.team}`}>standings ↗</a>
+            </p>
+          ))}
           <p class="muted">{recognition.problemsSolved} problems solved on online judges</p>
         </li>
         <li>
@@ -677,6 +681,8 @@ const ttyLines = [
   .facts li:first-child { border-top: 0; padding-top: 0; }
   .facts span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
   .facts .muted { font-size: 14px; }
+  .facts .icpc-src { margin-left: 8px; font-size: 12px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .facts .icpc-src:hover { color: var(--text); text-decoration: underline; }
 
   /* Contact */
   .contact { padding-top: clamp(48px, 7vw, 88px); padding-bottom: clamp(48px, 7vw, 88px); border-top: 1px solid var(--line); }

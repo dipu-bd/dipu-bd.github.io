@@ -3,7 +3,14 @@ import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import photo from '../assets/photo.jpg';
-import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products, bitanonApps, featuredApp } from '../data/site';
+import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products as productsSrc, bitanonApps as bitanonAppsSrc, featuredApp } from '../data/site';
+import { liveStars, liveDownloads, liveLikes } from '../data/live';
+
+/* Refresh the public stats at build time; the browser refreshes them again on load */
+const products = await Promise.all(
+  productsSrc.map(async (p) => ({ ...p, stars: (await liveStars(p.repo, p.stars))!, downloads: (await liveDownloads(p.pkg, p.downloads))! })),
+);
+const bitanonApps = await Promise.all(bitanonAppsSrc.map(async (a) => ({ ...a, downloads: await liveDownloads(a.pkg, a.downloads) })));
 
 const fmtK = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K` : String(n));
 const totalDownloads = [...products, ...bitanonApps].reduce((a, p) => a + (p.downloads ?? 0), 0);
@@ -33,7 +40,12 @@ type Commit = {
 };
 
 const work = (await getCollection('work')).filter((w) => w.data.featured);
-const oss = await getCollection('oss');
+const oss = await Promise.all(
+  (await getCollection('oss')).map(async (o) => ({
+    ...o,
+    data: { ...o.data, stars: await liveStars(o.data.githubRepo, o.data.stars), likes: await liveLikes(o.data.pubPackage, o.data.likes) },
+  })),
+);
 const experience = await getCollection('experience');
 const firstYear = (s: string) => Number(s.match(/\d{4}/)?.[0] ?? 0);
 const isOngoing = (s: string) => /now|present/i.test(s);

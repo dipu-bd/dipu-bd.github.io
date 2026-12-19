@@ -7,5 +7,6 @@ tags: [Python, PyPI, 'Windows · macOS · Linux', '6,000+ monthly downloads']
 githubRepo: lncrawl/lightnovel-crawler
 stars: 2752
 featured: true
+since: 2017
 order: 1
 ---

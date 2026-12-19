@@ -47,22 +47,6 @@ Promise.all(
     document.querySelectorAll<HTMLElement>('[data-pub-total]').forEach((el) => (el.textContent = compact(total)));
   }
 });
-
-/* Career filter bar: frosted full-width strip only while stuck under the header */
-const careerHead = document.querySelector<HTMLElement>('.career-head');
-if (careerHead) {
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    /* getBoundingClientRect is in viewport pixels; scale `top` by the page zoom used on wide screens */
-    const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
-    const top = (parseFloat(getComputedStyle(careerHead).top) || 0) * zoom;
-    careerHead.classList.toggle('stuck', careerHead.getBoundingClientRect().top <= top + 0.5);
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
-}
-
 /* Theme toggle: follows the OS until clicked, then remembers the choice */
 const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
 if (themeBtn) {

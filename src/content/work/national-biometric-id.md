@@ -27,6 +27,16 @@ TigerIT’s flagship product is a national biometric identification platform tha
 - **S3-based storage workflows** on AWS, using Python services for reliable, large-scale data processing.
 - An **internal web portal** in Vue and **two Flutter mobile apps**, with full end-to-end ownership.
 
+## Projects I worked on
+
+I was a member of the team that built these TigerIT products, all listed on [TigerIT’s projects page](https://www.tigerit.com/projects.html):
+
+- Myanmar National’s Biometric Registration System
+- Biometric Identity Management System for Immigration
+- Identity & Access Management Project
+- Identity Access Management System (IAM)
+- Identity, Governance & Access Management Project
+
 ## Impact
 
 - Faster, more reliable identification on a system used at national scale.

@@ -87,6 +87,8 @@ const c = branch?.color ?? 'var(--accent)';
   .prose :global(h2) { font-size: clamp(22px, 2.6vw, 28px); color: var(--text); margin: 40px 0 14px; }
   .prose :global(h2:first-child) { margin-top: 0; }
   .prose :global(p) { margin: 0 0 16px; }
+  .prose :global(a) { color: var(--text); text-decoration: underline; text-decoration-color: var(--c, var(--accent)); text-underline-offset: 3px; }
+  .prose :global(a:hover) { text-decoration-thickness: 2px; }
   .prose :global(ul) { display: grid; gap: 10px; margin: 0 0 16px; }
   .prose :global(li) { position: relative; padding-left: 22px; }
   .prose :global(li)::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--c); }

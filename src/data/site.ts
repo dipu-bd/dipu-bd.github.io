@@ -175,14 +175,27 @@ export const skills = [
 ];
 
 export const recognition = {
+  /** Onsite ICPC results with public standings (icpc.global names each regional by its World Finals season) */
+  icpc: [
+    {
+      place: '12th',
+      event: 'ICPC Asia Dhaka Regional 2015',
+      team: 'SUST_FireFingers',
+      url: 'https://icpc.global/regionals/finder/dhaka-2016/standings?table_1OHm_filter=institution%23Shahjalal',
+    },
+    {
+      place: '37th',
+      event: 'ICPC Asia Dhaka Regional 2016',
+      team: 'SUST_Rhythmic',
+      url: 'https://icpc.global/regionals/finder/dhaka-2017/standings?table_1OHm_filter=institution%23Shahjalal',
+    },
+  ],
   contests: [
     { place: '12th', event: 'ACM-ICPC Asia Regional, Dhaka Site 2015' },
     { place: '2nd runner-up', event: 'IUT IUPC 2015' },
     { place: '11th', event: 'SUB IUPC 2016' },
     { place: '12th', event: 'RUET NCPC 2015' },
   ],
-  /** Team history from contest registration emails; no onsite count claimed */
-  icpcSeasons: 'Represented SUST at the ICPC Dhaka Regional, 2013–2016',
   problemsSolved: '2,000+',
   publication: {
     title: 'An Automated System to Detect and Recognize Vehicle License Plates of Bangladesh',

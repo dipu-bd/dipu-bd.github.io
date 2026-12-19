@@ -580,6 +580,8 @@ const ttyLines = [
   .career-head { position: sticky; top: 56px; z-index: 5; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; align-items: center; gap: 16px; transition: border-color 0.2s; }
   /* Transparent at rest so the page background shows through; once stuck under the header it becomes a full-width frosted strip like the header */
   .career-head::before { content: ''; position: absolute; z-index: -1; top: -1px; bottom: -1px; left: 50%; width: 100vw; transform: translateX(-50%); background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity 0.2s; }
+  /* body is zoomed 1.2× from 1800px (global.css), so 100vw would overflow there */
+  @media (min-width: 1800px) { .career-head::before { width: calc(100vw / 1.2); } }
   .career-head.stuck { border-color: transparent; }
   .career-head.stuck::before { opacity: 1; }
   .filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }

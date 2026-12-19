@@ -54,7 +54,9 @@ if (careerHead) {
   let ticking = false;
   const update = () => {
     ticking = false;
-    const top = parseFloat(getComputedStyle(careerHead).top) || 0;
+    /* getBoundingClientRect is in viewport pixels; scale `top` by the page zoom used on wide screens */
+    const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
+    const top = (parseFloat(getComputedStyle(careerHead).top) || 0) * zoom;
     careerHead.classList.toggle('stuck', careerHead.getBoundingClientRect().top <= top + 0.5);
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });

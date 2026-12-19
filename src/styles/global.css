@@ -218,3 +218,9 @@ a.proof:hover { border-color: var(--line-strong); }
 
 /* Visually hidden, still read by screen readers */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Wide screens (2K and up): a wider column and everything 1.2× larger, so the page doesn't sit small in the middle */
+@media (min-width: 1800px) {
+  :root { --maxw: 1240px; }
+  body { zoom: 1.2; }
+}

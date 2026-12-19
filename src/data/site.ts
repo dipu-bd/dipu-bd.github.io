@@ -181,13 +181,13 @@ export const recognition = {
       place: '12th',
       event: 'ICPC Asia Dhaka Regional 2015',
       team: 'SUST_FireFingers',
-      url: 'https://icpc.global/regionals/finder/dhaka-2016/standings?table_1OHm_filter=institution%23Shahjalal',
+      url: 'https://icpc.global/regionals/finder/dhaka-2016/standings?table_1OHm_filter=teamName%23SUST%5C_FireFingers',
     },
     {
       place: '37th',
       event: 'ICPC Asia Dhaka Regional 2016',
       team: 'SUST_Rhythmic',
-      url: 'https://icpc.global/regionals/finder/dhaka-2017/standings?table_1OHm_filter=institution%23Shahjalal',
+      url: 'https://icpc.global/regionals/finder/dhaka-2017/standings?table_1OHm_filter=teamName%23SUST%5C_Rhythmic',
     },
   ],
   contests: [

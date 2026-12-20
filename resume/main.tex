@@ -10,188 +10,174 @@
 \usepackage{titlesec}
 \usepackage{xcolor}
 \usepackage{needspace}
-\usepackage{amssymb}
-\usepackage{tabularx}
 \usepackage[hidelinks]{hyperref}
+
+% Phone stays out of this public file. For a private copy run:
+%   pdflatex "\def\phone{+971 ...}\input{main.tex}"
+
+% ATS: real Unicode text for every glyph, no ligatures to decode
+\pdfgentounicode=1
+\input{glyphtounicode}
 
 % Site accent (dipu.bitanon.dev), darkened for print contrast
 \definecolor{accent}{HTML}{C4472B}
-\definecolor{ink}{HTML}{1F1F1F}
-\definecolor{muted}{HTML}{5C5C5C}
 
 \hypersetup{
-  pdftitle={Sudipto Chandra, Senior Software Engineer},
+  pdftitle={Sudipto Chandra - Senior Software Engineer - Resume},
   pdfauthor={Sudipto Chandra},
-  pdfsubject={Résumé},
-  pdfkeywords={Senior Software Engineer, React, TypeScript, Node.js, Python, WebRTC, Dart},
+  pdfsubject={Resume},
+  pdfkeywords={Senior Software Engineer, Frontend, Full Stack, React, TypeScript, JavaScript, Node.js, Python, Java, Spring Boot, WebRTC, AWS, Kubernetes, Flutter, Dart},
 }
 
 \pagestyle{empty}
-\color{ink}
 \setlength{\parindent}{0pt}
+% ATS: no hyphenated words split across lines, no stretched spacing
+\raggedright
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
 
-% Section headings: small caps in the accent colour, thin rule
+% Plain uppercase headings with a thin rule (small caps extract as "S UMMARY")
 \titleformat{\section}
   {\color{accent}\normalsize\bfseries}
   {}{0em}{\MakeUppercase}[\vspace{1pt}{\color{accent!45}\titlerule[0.6pt]}]
-\titlespacing{\section}{0pt}{10pt}{6pt}
+\titlespacing{\section}{0pt}{10pt}{5pt}
 
-\setlist[itemize]{leftmargin=1.2em, topsep=2pt, itemsep=1.5pt, parsep=0pt,
-  label={\color{accent}\textbullet}}
+\setlist[itemize]{leftmargin=1.2em, topsep=1pt, itemsep=1pt, parsep=0pt, label=\textbullet}
 
 \newcommand{\link}[2]{\href{#1}{#2}}
-\newcommand{\alink}[2]{\href{#1}{\color{accent}#2}}
-\newcommand{\sep}{\enspace{\color{accent!60}\textbullet}\enspace}
+\newcommand{\sep}{\enspace|\enspace}
 
-% \employer{Company}{Location}{Dates}
-\newcommand{\employer}[3]{%
-  \needspace{5\baselineskip}%
-  \textbf{\large #1}\hfill{\color{muted}#3}\\
-  {\color{muted}\small #2}\par\vspace{2pt}}
+% \job{Title}{Company}{Location}{Dates}: one entry per position, company repeated
+\newcommand{\job}[4]{%
+  \needspace{4\baselineskip}\vspace{4pt}%
+  \textbf{#1}\hfill #4\par
+  #2, #3\par}
 
-% \position{Title}{Dates}
-\newcommand{\position}[2]{%
-  \needspace{3\baselineskip}%
-  \textbf{#1}\hfill{\small\color{muted}#2}\par}
-
-% \promo{text}
-\newcommand{\promo}[1]{{\small\color{accent}\textbf{\(\blacktriangle\)} #1}\par}
-
-% \entry{Name}{Link target}{Link label}{Right-hand note}
-\newcommand{\entry}[4]{%
-  \needspace{3\baselineskip}%
-  \textbf{#1}\enspace{\small\link{#2}{\color{muted}#3}}\hfill{\small\color{muted}#4}\par}
-
-\newcommand{\gap}{\vspace{7pt}}
+% \project{Name (role)}{Dates}{URL}
+\newcommand{\project}[3]{%
+  \needspace{4\baselineskip}\vspace{4pt}%
+  \textbf{#1}\hfill #2\par
+  \link{#3}{#3}\par}
 
 \begin{document}
 
 %==================== HEADER ====================
-{\fontsize{24}{28}\selectfont\bfseries Sudipto Chandra}\par
-\vspace{3pt}
+{\fontsize{22}{26}\selectfont\bfseries Sudipto Chandra}\par
+\vspace{2pt}
 {\large\color{accent}\bfseries Senior Software Engineer}\par
 \vspace{4pt}
-{\small\color{muted}
-Dubai, UAE \textperiodcentered{} open to relocation or remote
-\sep \link{mailto:dipu.sudipta@gmail.com}{dipu.sudipta@gmail.com}
-\sep \link{https://dipu.bitanon.dev}{dipu.bitanon.dev}
-\\
-\link{https://www.linkedin.com/in/sudiptochandra}{linkedin.com/in/sudiptochandra}
-\sep \link{https://github.com/dipu-bd}{github.com/dipu-bd}\par}
+{\small
+Dubai, UAE (open to relocation or remote) \sep \link{mailto:dipu.sudipta@gmail.com}{dipu.sudipta@gmail.com}\ifdefined\phone\sep \phone\fi\\
+\link{https://dipu.bitanon.dev}{https://dipu.bitanon.dev}
+\sep \link{https://www.linkedin.com/in/sudiptochandra}{https://www.linkedin.com/in/sudiptochandra}
+\sep \link{https://github.com/dipu-bd}{https://github.com/dipu-bd}\par}
 
 %==================== SUMMARY ====================
 \section{Summary}
-Senior software engineer with 9+ years shipping web platforms, real-time video and identity systems for SaaS, public-sector and banking clients. Strongest in React, TypeScript, frontend architecture and web performance, with solid backend work in Node.js, Python and Spring Boot, and the build and release tooling around them. Founder and maintainer of open-source projects with 2,700+ GitHub stars and Dart libraries with 140k+ monthly downloads on pub.dev. Open to full-time roles and contract work.
+Senior Software Engineer with 9+ years of experience building web applications, real-time video platforms and identity systems for SaaS, public-sector and banking clients. Specialized in React, TypeScript, JavaScript, frontend architecture and web performance, with strong backend experience in Node.js, Python, Java and Spring Boot, and CI/CD, Docker and Kubernetes. Led a frontend team, set coding standards and mentored engineers. Founder and maintainer of open-source projects with 2,700+ GitHub stars and Dart libraries with 140,000+ monthly downloads. Open to full-time roles and contract work.
 
 %==================== SKILLS ====================
 \section{Skills}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
-Languages      & TypeScript, JavaScript, Python, Dart, Java, C++ \\
-Frontend       & React, Next.js, Vue, Material UI, Web performance, Core Web Vitals, WebRTC \\
-Backend        & Node.js, Express, Nest.js, FastAPI, Spring Boot, Spring Cloud, Microservices \\
-Mobile         & Flutter \\
-Data           & PostgreSQL, MySQL, MongoDB, Redis \\
-Cloud \& DevOps & AWS, Azure, Docker, Kubernetes, GitLab CI, Jenkins \\
-AI tooling     & Claude Code, MCP \\
-\end{tabularx}
+\textbf{Languages:} TypeScript, JavaScript, Python, Java, Dart, C++, HTML, CSS, SQL\par
+\textbf{Frontend:} React, Next.js, Vue.js, Material UI, Responsive Design, Web Performance, Core Web Vitals, WebRTC\par
+\textbf{Backend:} Node.js, Express.js, NestJS, FastAPI, Spring Boot, Spring Cloud, REST APIs, Microservices, Event-Driven Architecture\par
+\textbf{Mobile:} Flutter, Android, iOS\par
+\textbf{Databases:} PostgreSQL, MySQL, MongoDB, Redis\par
+\textbf{Cloud and DevOps:} AWS, Azure, Docker, Kubernetes, CI/CD, GitLab CI, Jenkins, Git, Linux\par
+\textbf{Practices:} System Design, Frontend Architecture, Code Review, Unit Testing, Mentoring, Technical Documentation\par
+\textbf{AI Tools:} Claude Code, Model Context Protocol (MCP)\par
+\textbf{Spoken Languages:} English, Bengali\par
 
 %==================== EXPERIENCE ====================
 \section{Experience}
 
-\employer{group.one (one.com)}{Dubai, UAE \textperiodcentered{} Website Builder, a SaaS product with 2M+ customers}{May 2024 -- Present}
-\position{Senior Software Engineer}{}
+\job{Senior Software Engineer}{group.one (one.com)}{Dubai, UAE}{May 2024 -- Present}
 \begin{itemize}
-  \item Designed and shipped Blog management for the Website Builder end to end; 30,000+ customers adopted it within its first year.
-  \item Delivered 25+ customer-facing features, including Rewrite with AI in the editor, the Onboarding dashboard, and reusable UI components such as image sliders and floating action buttons.
+  \item Build features for the group.one Website Builder, a SaaS product used by 2M+ customers, with React, Next.js, TypeScript and Node.js.
+  \item Designed and shipped Blog management end to end; 30,000+ customers adopted it within its first year.
+  \item Delivered 25+ customer-facing features, including Rewrite with AI, the Onboarding dashboard, and reusable UI components such as image sliders and floating action buttons.
   \item Cut page load time by 30\% and improved Core Web Vitals by introducing lazy loading for images and video.
-  \item Reworked the GitLab CI/CD and Kubernetes deployment pipeline, taking deploys from 30 minutes to 5 minutes.
-  \item Brought AI-assisted development (Claude Code) into the daily workflow for feature work, unit tests and technical documentation.
+  \item Reworked the GitLab CI/CD and Kubernetes deployment pipeline, reducing deployment time from 30 minutes to 5 minutes.
+  \item Use AI-assisted development (Claude Code) daily for feature work, unit tests and technical documentation.
 \end{itemize}
 
-\gap
-\employer{Smarter AI}{Dubai, UAE \textperiodcentered{} AI dashcams and a real-time video platform for fleets}{Apr 2022 -- Apr 2024}
-\position{Senior Software Engineer \textperiodcentered{} Frontend lead}{Jan 2023 -- Apr 2024}
-\promo{Promoted from Build \& Release Engineer into product engineering}
+\job{Senior Software Engineer (Frontend Lead)}{Smarter AI}{Dubai, UAE}{Jan 2023 -- Apr 2024}
 \begin{itemize}
-  \item Architected the real-time dashcam fleet dashboard in React, TypeScript, Material UI and Node.js; set the coding standards and led a two-person team as the product grew.
-  \item Built WebRTC live streaming and continuous, YouTube-style playback with CAN bus and AI event data overlaid and Google Maps tracking; cut video load time from 10 s to 500 ms.
-  \item Added a client-side caching layer that keeps playback responsive on intermittent connectivity, and shipped the player as a Video SDK for third-party clients.
-\end{itemize}
-\vspace{3pt}
-\position{Build \& Release Engineer}{Apr 2022 -- Dec 2022}
-\begin{itemize}
-  \item Built \textit{saipm}, an NPM-style build and dependency manager in Python, CMake, Gradle and Bash, with Jenkins CI/CD, for C++, Android, iOS, Web, Linux and Raspberry Pi projects.
-  \item Moved 15+ projects onto one pipeline, cutting deployments from days to hours and integration issues by over 50\%.
+  \item Promoted from Build and Release Engineer to lead frontend for the fleet dashboard and Video SDK.
+  \item Architected a real-time dashcam fleet management dashboard in React, TypeScript, Material UI and Node.js; set coding standards and led a two-person team.
+  \item Built WebRTC live video streaming and continuous playback with CAN bus and AI event data overlays and Google Maps tracking; reduced video load time from 10 seconds to 500 ms.
+  \item Added a client-side caching layer for responsive playback on intermittent networks, and shipped the player as a Video SDK for third-party clients.
 \end{itemize}
 
-\gap
-\employer{TigerIT Bangladesh}{Dhaka, Bangladesh \textperiodcentered{} national-scale biometric identity systems}{Jan 2019 -- May 2022}
-\position{Senior Software Engineer}{Jan 2021 -- May 2022}
-\promo{Promoted after two years; took on system design, coding standards and mentoring}
+\job{Build and Release Engineer}{Smarter AI}{Dubai, UAE}{Apr 2022 -- Dec 2022}
 \begin{itemize}
-  \item Built core components of the company's flagship national biometric identification platform in Java, C++ and Spring Cloud, including configuration management, audit trail and gateway authentication.
-  \item Designed a custom distributed system that cut identification time by 40\% and errors by 30\%.
-  \item Built S3-based storage workflows on AWS with Python services for large-scale data processing.
-\end{itemize}
-\vspace{3pt}
-\position{Software Engineer}{Jan 2019 -- Dec 2020}
-\begin{itemize}
-  \item Owned an internal web portal in Vue and two cross-platform Flutter apps end to end.
-  \item Team member on TigerIT's biometric registration, immigration identity and identity \& access management products.
+  \item Built saipm, an NPM-style build and dependency manager in Python, CMake, Gradle and Bash, with Jenkins CI/CD, for C++, Android, iOS, web, Linux and Raspberry Pi projects.
+  \item Moved 15+ projects onto one build pipeline, reducing deployment time from days to hours and integration issues by over 50\%.
 \end{itemize}
 
-\gap
-\employer{Independent contract}{Dhaka, Bangladesh \textperiodcentered{} bank-grade KYC platform}{2019 -- 2020}
-\position{Contract Engineer}{}
+\job{Senior Software Engineer}{TigerIT Bangladesh}{Dhaka, Bangladesh}{Jan 2021 -- May 2022}
 \begin{itemize}
-  \item Built a KYC platform of eight Spring Cloud microservices, in production at two major commercial banks in Bangladesh, with a staff web portal and Flutter SDKs for Android and iOS.
-  \item Developed face-liveness detection, face matching, national ID card OCR, national ID verification and a Bangla transliteration engine.
+  \item Promoted after two years; took on system design, coding standards and mentoring.
+  \item Built core components of a national biometric identification platform, the company's flagship product, in Java, C++ and Spring Cloud, including configuration management, audit trail and gateway authentication.
+  \item Designed a custom distributed system that reduced identification time by 40\% and errors by 30\%.
+  \item Built Amazon S3 storage workflows on AWS with Python services for large-scale data processing.
 \end{itemize}
 
-\gap
-\employer{AlgoMatrix}{Dhaka, Bangladesh}{Aug 2017 -- Dec 2018}
-\position{Software Engineer}{}
+\job{Software Engineer}{TigerIT Bangladesh}{Dhaka, Bangladesh}{Jan 2019 -- Dec 2020}
 \begin{itemize}
-  \item Sole engineer across four production web and mobile products; recognised by the company as its all-rounder.
+  \item Owned an internal web portal in Vue.js and two cross-platform Flutter mobile apps end to end.
+  \item Contributed to biometric registration, immigration identity management and identity and access management (IAM) products.
+\end{itemize}
+
+\job{Contract Software Engineer}{Independent Contract}{Dhaka, Bangladesh}{2019 -- 2020}
+\begin{itemize}
+  \item Built a bank-grade KYC platform of eight Spring Cloud microservices behind a REST API, in production at two major commercial banks in Bangladesh, with a staff web portal and Flutter SDKs for Android and iOS.
+  \item Developed face liveness detection, face matching, national ID card OCR, national ID verification and a Bangla transliteration engine.
+\end{itemize}
+
+\job{Software Engineer}{AlgoMatrix}{Dhaka, Bangladesh}{Aug 2017 -- Dec 2018}
+\begin{itemize}
+  \item Sole engineer on four production web and mobile products; recognized by the company as its all-rounder.
   \item Built a news portal with sub-300 ms First Contentful Paint and a cross-platform Flutter app for Android and iOS.
 \end{itemize}
 
-%==================== OPEN SOURCE ====================
-\section{Open Source}
+%==================== PROJECTS ====================
+\section{Projects}
 
-\entry{Lightnovel Crawler}{https://github.com/lncrawl/lightnovel-crawler}{github.com/lncrawl/lightnovel-crawler}{Founder, 2017 -- Present}
+\project{Lightnovel Crawler (Founder and Maintainer)}{2017 -- Present}{https://github.com/lncrawl/lightnovel-crawler}
 \begin{itemize}
   \item Open-source web scraping and e-book generation tool in Python, published on PyPI for Windows, macOS and Linux.
-  \item Grew from a side project into a community effort with 2,700+ stars, 480+ contributors and 6,000+ monthly downloads.
+  \item Grew from a side project into a community project with 2,700+ GitHub stars, 480+ contributors and 6,000+ monthly downloads.
 \end{itemize}
 
-\gap
-\entry{bitanon.dev}{https://bitanon.dev}{bitanon.dev}{Founder, 2023 -- Present}
+\project{bitanon.dev Open-Source Studio (Founder)}{2023 -- Present}{https://bitanon.dev}
 \begin{itemize}
-  \item \textbf{Authenticator:} an offline two-step sign-in app for Android, macOS, Windows, Linux and Web, with encrypted vaults and backups, built on my own crypto libraries.
-  \item \textbf{hashlib:} secure hashes, MACs, password KDFs and OTPs in pure Dart; 78k+ downloads in the last 30 days.
-  \item \textbf{convertlib:} fast, zero-dependency codecs for Dart; 57k+ downloads in the last 30 days.
-  \item \textbf{cipherlib:} symmetric ciphers, AEAD and post-quantum ML-KEM (FIPS 203) in pure Dart.
-  \item Verified pub.dev publisher; every package scores 160/160 pub points, with public benchmarks.
+  \item Authenticator: an offline two-factor authentication (TOTP, HOTP) app in Dart for Android, macOS, Windows, Linux and web, with encrypted vaults and backups.
+  \item hashlib: secure hash functions, MACs, password key derivation and OTPs in pure Dart; 78,000+ downloads in the last 30 days on pub.dev.
+  \item convertlib: fast, zero-dependency encoding codecs for Dart; 57,000+ downloads in the last 30 days on pub.dev.
+  \item cipherlib: symmetric encryption, AEAD and post-quantum ML-KEM (FIPS 203) in pure Dart.
+  \item Verified pub.dev publisher; every package scores 160/160 pub points and has public benchmarks.
 \end{itemize}
 
-\gap
-\entry{UVA-Arena}{https://github.com/dipu-bd/UVA-Arena}{github.com/dipu-bd/UVA-Arena}{2014 -- 2021}
+\project{UVA-Arena (Sole Author)}{2014 -- 2021}{https://github.com/dipu-bd/UVA-Arena}
 \begin{itemize}
-  \item Windows desktop app in C\# and .NET that streamlines competitive-programming practice using the uHunt API; sole author across 7 releases.
+  \item Windows desktop app in C\# and .NET for competitive programming practice using the uHunt API; 7 releases.
 \end{itemize}
 
 %==================== EDUCATION ====================
-\section{Education \& Recognition}
-\textbf{B.Sc. in Computer Science \& Engineering}\hfill{\small\color{muted}2013 -- 2017}\\
-Shahjalal University of Science and Technology (SUST), Sylhet, Bangladesh\hfill{\small\color{muted}CGPA 3.67 / 4.00}
+\section{Education}
+\textbf{Bachelor of Science (B.Sc.) in Computer Science and Engineering}\hfill 2013 -- 2017\par
+Shahjalal University of Science and Technology (SUST), Sylhet, Bangladesh\hfill CGPA 3.67/4.00\par
+
+%==================== AWARDS ====================
+\section{Awards}
 \begin{itemize}
-  \item ICPC Asia Dhaka Regional: \alink{https://icpc.global/regionals/finder/dhaka-2016/standings?table_1OHm_filter=teamName\%23SUST\%5C_FireFingers}{12th place in 2015} (team SUST\_FireFingers) and \alink{https://icpc.global/regionals/finder/dhaka-2017/standings?table_1OHm_filter=teamName\%23SUST\%5C_Rhythmic}{37th place in 2016} (team SUST\_Rhythmic).
-  \item Publication: \textit{An Automated System to Detect and Recognize Vehicle License Plates of Bangladesh}, IEEE ICCIT 2017. \alink{https://doi.org/10.1109/ICCITECHN.2017.8281781}{DOI: 10.1109/ICCITECHN.2017.8281781}
+  \item ICPC Asia Dhaka Regional 2015: 12th place, team SUST\_FireFingers (\link{https://icpc.global/regionals/finder/dhaka-2016/standings?table_1OHm_filter=teamName\%23SUST\%5C_FireFingers}{icpc.global standings}).
+  \item ICPC Asia Dhaka Regional 2016: 37th place, team SUST\_Rhythmic (\link{https://icpc.global/regionals/finder/dhaka-2017/standings?table_1OHm_filter=teamName\%23SUST\%5C_Rhythmic}{icpc.global standings}).
 \end{itemize}
 
-\vfill
-{\centering\small\color{muted}Languages: English, Bengali\sep Portfolio and case studies: \link{https://dipu.bitanon.dev}{dipu.bitanon.dev}\par}
+%==================== PUBLICATIONS ====================
+\section{Publications}
+An Automated System to Detect and Recognize Vehicle License Plates of Bangladesh. IEEE ICCIT 2017. DOI: \link{https://doi.org/10.1109/ICCITECHN.2017.8281781}{10.1109/ICCITECHN.2017.8281781}\par
 
 \end{document}

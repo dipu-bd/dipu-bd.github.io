@@ -127,7 +127,7 @@ const ttyLines: Seg[][] = [
   </section>
 
   <section id="products" class="products wrap" aria-labelledby="products-title">
-    <p class="cmd mono">$ <b>cd</b> ~/bitanon.dev</p>
+    <p class="cmd mono">$ <b>ls</b> ~/products</p>
     <h2 id="products-title">{bitanonSite.tagline}</h2>
     <div class="prod-head">
       <p class="lead">{bitanonSite.intro}</p>
@@ -214,7 +214,7 @@ const ttyLines: Seg[][] = [
       <li>
         <span class="mono">Education</span>
         <p>{recognition.education.degree}</p>
-        <p class="muted">{recognition.education.school}, {recognition.education.period}</p>
+        <p class="muted"><a class="school" href={recognition.education.url} target="_blank" rel="noopener">{recognition.education.school}</a>, {recognition.education.period}</p>
       </li>
       <li>
         <span class="mono">Competitive programming</span>
@@ -425,6 +425,8 @@ const ttyLines: Seg[][] = [
   .facts li { padding: 16px 0; border-top: 1px solid var(--line); }
   .facts span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
   .facts .muted { font-size: 14px; }
+  .facts .school { text-decoration: underline; text-underline-offset: 3px; }
+  .facts .school:hover { color: var(--text); }
   .facts .icpc-src { margin-left: 8px; font-size: 12px; color: var(--muted); text-decoration: none; white-space: nowrap; }
   .facts .icpc-src:hover { color: var(--text); text-decoration: underline; }
 

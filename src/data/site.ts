@@ -237,6 +237,7 @@ export const recognition = {
   education: {
     degree: 'B.Sc. Computer Science & Engineering',
     school: 'Shahjalal University of Science and Technology (SUST)',
+    url: 'https://sust.edu/',
     period: '2013 – 2017',
     grade: 'CGPA 3.67 / 4.00',
   },

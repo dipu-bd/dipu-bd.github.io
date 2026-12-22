@@ -1,0 +1,77 @@
+---
+/**
+ * Skills: one row per area, with the tools used and links to the work that backs it up.
+ * Data lives in src/data/site.ts; the links resolve against the work and oss collections.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { branches, codeLanguages, skills } from '../data/site';
+
+interface Props {
+  work: CollectionEntry<'work'>[];
+  oss: { id: string; data: CollectionEntry<'oss'>['data'] }[];
+}
+const { work, oss } = Astro.props;
+
+const resolve = (id: string) => {
+  const w = work.find((w) => w.id === id);
+  if (w) {
+    const b = branches.find((b) => b.id === w.data.branch);
+    return { label: b?.label ?? w.data.company, title: w.data.title, color: b?.color ?? 'var(--muted)', href: `/work/${id}/`, external: false };
+  }
+  const o = oss.find((o) => o.id === id);
+  if (o) return { label: o.data.name, title: o.data.name, color: 'var(--br-oss)', href: o.data.url, external: true };
+  throw new Error(`skills: "${id}" is not in src/content/work or src/content/oss`);
+};
+const rows = skills.map((s) => ({ ...s, proof: s.usedIn.map(resolve) }));
+---
+<section id="skills" class="skills wrap" aria-labelledby="skills-title">
+  <p class="cmd mono">$ <b>grep</b> -r skills ~/work</p>
+  <h2 id="skills-title">What I build with.</h2>
+
+  <p class="langs"><span class="k mono">Languages</span><span>{codeLanguages.join(', ')}</span><span class="k mono col" aria-hidden="true">Used in</span></p>
+
+  <ul class="rows">
+    {rows.map((r) => (
+      <li class="row">
+        <h3>{r.area}{r.focus && <span class="tag mono">specialty</span>}</h3>
+        <p class="tools">{r.tools.join(', ')}</p>
+        <p class="proof-links">
+          <span class="k mono">used in</span>
+          {r.proof.map((p) => (
+            <a style={`--c:${p.color}`} href={p.href} title={p.title} {...(p.external ? { target: '_blank', rel: 'noopener' } : {})}>
+              {p.label} <span aria-hidden="true">{p.external ? '↗' : '→'}</span>
+            </a>
+          ))}
+        </p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .skills { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }
+  .cmd { color: var(--muted); font-size: 13px; }
+  .cmd b { color: var(--ok); font-weight: 500; }
+  h2 { font-size: clamp(26px, 6vw, 68px); font-weight: 800; letter-spacing: -0.04em; margin: 12px 0 20px; }
+  .k { font-size: 12px; color: var(--muted); }
+
+  .langs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 18px; font-size: 16px; }
+  .col { display: none; }
+
+  .row { display: grid; gap: 5px; padding: 14px 0; border-top: 1px solid var(--line); }
+  h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 19px; font-weight: 700; }
+  .tag { padding: 0 8px; border-radius: 6px; color: #111; background: linear-gradient(90deg, #ff7a59, #c792ea); font-size: 11px; font-weight: 600; line-height: 1.7; letter-spacing: 0; }
+  .tools { color: var(--text-2); text-wrap: pretty; }
+  /* Links to the case study or project, underlined in the company colour like the career log */
+  .proof-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font-size: 14px; }
+  .proof-links a { padding: 3px 0; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--c); text-underline-offset: 4px; transition: color 0.2s; }
+  .proof-links a span { display: inline-block; color: var(--c); }
+  .proof-links a:hover { color: var(--c); }
+
+  @media (min-width: 900px) {
+    .langs, .row { display: grid; grid-template-columns: 250px minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: baseline; }
+    .row { padding: 16px 0; }
+    .col { display: inline; }
+    .proof-links .k { display: none; }
+  }
+</style>

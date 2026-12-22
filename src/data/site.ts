@@ -164,15 +164,47 @@ export const featuredApp = {
   platformsNote: 'iOS coming later',
 };
 
-export const skills = [
-  { group: 'Frontend', items: ['React', 'Next.js', 'Vue', 'TypeScript', 'Material UI', 'Web performance', 'Core Web Vitals'] },
-  { group: 'Backend', items: ['Node.js', 'Express', 'Nest.js', 'FastAPI', 'Spring Boot'] },
-  { group: 'Architecture', items: ['Scalable UI systems', 'Microservices', 'Event-driven systems', 'WebRTC / P2P streaming'] },
-  { group: 'Cloud & DevOps', items: ['AWS', 'Azure', 'Docker', 'Kubernetes', 'Jenkins', 'GitLab CI'] },
-  { group: 'Data', items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis'] },
-  { group: 'Mobile', items: ['Flutter', 'Dart'] },
-  { group: 'Languages & AI tooling', items: ['TypeScript', 'Python', 'Dart', 'Java', 'C++', 'Claude Code', 'MCP'] },
+/**
+ * Skills by area, strongest first. Keep in step with the résumé (resume/main.tex).
+ * `usedIn` lists the proof: ids from src/content/work (links to the case study)
+ * or src/content/oss (links to the project). An unknown id fails the build.
+ */
+export const skills: { area: string; focus?: boolean; tools: string[]; usedIn: string[] }[] = [
+  {
+    area: 'Frontend',
+    focus: true,
+    tools: ['React', 'Next.js', 'Vue', 'Material UI', 'Core Web Vitals'],
+    usedIn: ['website-builder', 'smarter-ai-dashboard', 'national-biometric-id'],
+  },
+  {
+    area: 'Real-time video',
+    tools: ['WebRTC', 'Video SDK', 'Client-side caching'],
+    usedIn: ['smarter-ai-dashboard'],
+  },
+  {
+    area: 'Backend & data',
+    tools: ['Node.js', 'NestJS', 'Express', 'Spring Boot', 'Spring Cloud', 'FastAPI', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis'],
+    usedIn: ['website-builder', 'national-biometric-id', 'kyc-platform', 'lightnovel-crawler'],
+  },
+  {
+    area: 'Mobile',
+    tools: ['Flutter', 'Android', 'iOS'],
+    usedIn: ['national-biometric-id', 'kyc-platform', 'algomatrix'],
+  },
+  {
+    area: 'Cloud & delivery',
+    tools: ['Docker', 'Kubernetes', 'AWS', 'GitLab CI', 'Jenkins', 'Claude Code'],
+    usedIn: ['website-builder', 'saipm', 'national-biometric-id'],
+  },
+  {
+    area: 'Identity & cryptography',
+    tools: ['Face matching', 'ID card OCR', 'Hashing', 'AEAD', 'Post-quantum'],
+    usedIn: ['national-biometric-id', 'kyc-platform', 'hashlib', 'cipherlib'],
+  },
 ];
+
+/** Programming languages, most used first. Listed once, so they are not repeated in the areas above */
+export const codeLanguages = ['TypeScript', 'JavaScript', 'Python', 'Java', 'Dart', 'C'];
 
 export const recognition = {
   /** Onsite ICPC results with public standings (icpc.global names each regional by its World Finals season) */

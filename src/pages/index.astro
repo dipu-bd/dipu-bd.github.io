@@ -6,11 +6,11 @@ import Career from '../components/Career.astro';
 import Skills from '../components/Skills.astro';
 import photo from '../assets/photo.jpg';
 import { profile, mailto, branches, orgs, recognition, bitanonSite, products as productsSrc, bitanonApps as bitanonAppsSrc, featuredApp } from '../data/site';
-import { liveStars, liveDownloads, liveLikes } from '../data/live';
+import { liveStars, liveDownloads, liveLikes, liveBenchmarks } from '../data/live';
 
 /* Refresh the public stats at build time; the browser refreshes them again on load */
 const products = await Promise.all(
-  productsSrc.map(async (p) => ({ ...p, stars: (await liveStars(p.repo, p.stars))!, downloads: (await liveDownloads(p.pkg, p.downloads))! })),
+  productsSrc.map(async (p) => ({ ...p, stars: (await liveStars(p.repo, p.stars))!, downloads: (await liveDownloads(p.pkg, p.downloads))!, ...(await liveBenchmarks(p.url, p)) })),
 );
 const bitanonApps = await Promise.all(bitanonAppsSrc.map(async (a) => ({ ...a, downloads: await liveDownloads(a.pkg, a.downloads) })));
 

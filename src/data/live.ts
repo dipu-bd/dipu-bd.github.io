@@ -1,5 +1,5 @@
 /**
- * Build-time refresh of the public stats (GitHub stars, pub.dev downloads and likes).
+ * Build-time refresh of the public stats (GitHub stars, pub.dev downloads and likes, bitanon.dev benchmarks).
  * The deploy workflow rebuilds daily, so the numbers in the HTML stay current even
  * without JavaScript. Any request that fails keeps the value written in the content files.
  */
@@ -54,4 +54,24 @@ export async function liveLikes(pkg: string | undefined, fallback?: number) {
   if (!pkg) return fallback;
   const d = await pubScore(pkg);
   return typeof d?.likeCount === 'number' ? d.likeCount : fallback;
+}
+
+type Benchmarks = { speedup: string; benchmarks: number };
+/**
+ * Published benchmark summary ("Median 9.1×", "over 98 comparisons") from the library's page on
+ * bitanon.dev, which has no JSON for it. If the page wording changes, the fallback is kept.
+ */
+export async function liveBenchmarks(url: string, fallback: Benchmarks): Promise<Benchmarks> {
+  try {
+    const r = await fetch(`${url}benchmarks/`, { signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const text = (await r.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const speedup = text.match(/\bMedian ([\d.,]+×)/)?.[1];
+    const benchmarks = Number(text.match(/\bover (\d+) comparisons/)?.[1]);
+    if (!speedup || !benchmarks) throw new Error('summary not found in the page');
+    return { speedup, benchmarks };
+  } catch (e) {
+    console.warn(`[live stats] benchmarks at ${url} failed (${e}), keeping the saved value`);
+    return fallback;
+  }
 }

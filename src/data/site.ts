@@ -81,7 +81,7 @@ export const orgs = [
 
 /**
  * Products shown in the bitanon.dev section, top of the stack first.
- * Downloads and stars are refreshed live from pub.dev and GitHub; the numbers here are fallbacks.
+ * Downloads, stars and benchmarks are refreshed live from pub.dev, GitHub and bitanon.dev; the numbers here are fallbacks.
  */
 export const bitanonSite = {
   url: 'https://bitanon.dev/',
@@ -104,10 +104,10 @@ export const products = [
     description: 'Symmetric ciphers, AEAD and post-quantum ML-KEM, implemented in pure Dart.',
     topics: ['Encryption', 'Post-quantum'],
     builtOn: 'hashlib',
-    speedup: '2.5×',
-    benchmarks: 47,
-    downloads: 5190,
-    stars: 12,
+    speedup: '9.1×',
+    benchmarks: 98,
+    downloads: 6290,
+    stars: 11,
   },
   {
     name: 'hashlib',
@@ -117,9 +117,9 @@ export const products = [
     description: 'Secure hashes, MACs, password KDFs, OTPs and secure random, in pure Dart.',
     topics: ['Cryptography', 'Passwords'],
     builtOn: 'convertlib',
-    speedup: '1.99×',
-    benchmarks: 50,
-    downloads: 72600,
+    speedup: '2.2×',
+    benchmarks: 57,
+    downloads: 78800,
     stars: 35,
   },
   {
@@ -130,16 +130,16 @@ export const products = [
     description: 'Fast, error-resilient, zero-dependency codecs for Dart.',
     topics: ['Encoding'],
     builtOn: '',
-    speedup: '3.9×',
+    speedup: '4.2×',
     benchmarks: 34,
-    downloads: 52800,
+    downloads: 56800,
     stars: 3,
   },
 ];
 
 /** Tools and apps around the libraries, shown under the products. `pkg` adds live pub.dev downloads. */
 export const bitanonApps: { name: string; url: string; description: string; pkg?: string; downloads?: number }[] = [
-  { name: 'microbench', url: 'https://bitanon.dev/microbench/', pkg: 'microbench', downloads: 1750, description: 'Zero-dependency microbenchmark harness for Dart. Runs the published benchmarks of the libraries above.' },
+  { name: 'microbench', url: 'https://bitanon.dev/microbench/', pkg: 'microbench', downloads: 4000, description: 'Zero-dependency microbenchmark harness for Dart. Runs the published benchmarks of the libraries above.' },
   { name: 'Toolbox', url: 'https://bitanon.dev/toolbox/', description: 'Hash, encode, encrypt and generate in your browser. Also a CLI and an MCP server.' },
 ];
 

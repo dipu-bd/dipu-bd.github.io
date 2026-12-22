@@ -3,8 +3,9 @@ import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Career from '../components/Career.astro';
+import Skills from '../components/Skills.astro';
 import photo from '../assets/photo.jpg';
-import { profile, mailto, branches, orgs, skills, recognition, bitanonSite, products as productsSrc, bitanonApps as bitanonAppsSrc, featuredApp } from '../data/site';
+import { profile, mailto, branches, orgs, recognition, bitanonSite, products as productsSrc, bitanonApps as bitanonAppsSrc, featuredApp } from '../data/site';
 import { liveStars, liveDownloads, liveLikes } from '../data/live';
 
 /* Refresh the public stats at build time; the browser refreshes them again on load */
@@ -199,51 +200,42 @@ const ttyLines: Seg[][] = [
     </div>
   </section>
 
+  <!-- ============ SKILLS ============ -->
+  <Skills work={work} oss={oss} />
+
   <!-- ============ ABOUT ============ -->
   <section id="about" class="about wrap" aria-labelledby="about-title">
     <p class="cmd mono">$ <b>cat</b> about.md</p>
     <h2 id="about-title" class="sr-only">About</h2>
-    <div class="about-grid">
-      <div>
-        <p class="about-lead">
-          I work across the stack, with frontend architecture and performance as my specialty. I like owning a product end to end: design, build, ship and keep it fast.
-        </p>
-        <dl class="skills">
-          {skills.map((g) => (
-            <div>
-              <dt class="mono">{g.group}</dt>
-              <dd>{g.items.map((s) => <span class="chip">{s}</span>)}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-      <ul class="facts">
-        <li>
-          <span class="mono">Education</span>
-          <p>{recognition.education.degree}</p>
-          <p class="muted">{recognition.education.school}, {recognition.education.period}</p>
-        </li>
-        <li>
-          <span class="mono">Competitive programming</span>
-          {recognition.icpc.map((r, i) => (
-            <p class={i ? 'muted' : undefined}>
-              {r.place} place, {r.event}
-              <a class="mono icpc-src" href={r.url} target="_blank" rel="noopener" aria-label={`ICPC standings: ${r.place} place, ${r.event}, team ${r.team}`}>standings ↗</a>
-            </p>
-          ))}
-          <p class="muted">{recognition.problemsSolved} problems solved on online judges</p>
-        </li>
-        <li>
-          <span class="mono">Languages</span>
-          <p>{profile.languages.join(', ')}</p>
-        </li>
-        <li>
-          <span class="mono">Based in</span>
-          <p>{profile.location}</p>
-          <p class="muted">{profile.relocation}</p>
-        </li>
-      </ul>
-    </div>
+    <p class="about-lead">
+      I work across the stack, with frontend architecture and performance as my specialty. I like owning a product end to end: design, build, ship and keep it fast.
+    </p>
+    <ul class="facts">
+      <li>
+        <span class="mono">Education</span>
+        <p>{recognition.education.degree}</p>
+        <p class="muted">{recognition.education.school}, {recognition.education.period}</p>
+      </li>
+      <li>
+        <span class="mono">Competitive programming</span>
+        {recognition.icpc.map((r, i) => (
+          <p class={i ? 'muted' : undefined}>
+            {r.place} place, {r.event}
+            <a class="mono icpc-src" href={r.url} target="_blank" rel="noopener" aria-label={`ICPC standings: ${r.place} place, ${r.event}, team ${r.team}`}>standings ↗</a>
+          </p>
+        ))}
+        <p class="muted">{recognition.problemsSolved} problems solved on online judges</p>
+      </li>
+      <li>
+        <span class="mono">Languages</span>
+        <p>{profile.languages.join(', ')}</p>
+      </li>
+      <li>
+        <span class="mono">Based in</span>
+        <p>{profile.location}</p>
+        <p class="muted">{profile.relocation}</p>
+      </li>
+    </ul>
   </section>
 
   <!-- ============ CONTACT ============ -->
@@ -427,15 +419,10 @@ const ttyLines: Seg[][] = [
 
   /* About */
   .about { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }
-  .about-grid { display: grid; gap: 32px; margin-top: 18px; }
-  @media (min-width: 900px) { .about-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; } }
-  .about-lead { font: 700 clamp(22px, 2.6vw, 30px)/1.25 var(--font-display); letter-spacing: -0.015em; }
-  .skills { display: grid; gap: 14px; margin: 28px 0 0; }
-  .skills dt { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  .skills dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .facts { display: grid; gap: 0; align-content: start; }
+  .about-lead { font: 700 clamp(22px, 2.6vw, 30px)/1.25 var(--font-display); letter-spacing: -0.015em; margin-top: 18px; max-width: 34em; }
+  .facts { display: grid; gap: 0 56px; margin-top: 28px; }
+  @media (min-width: 800px) { .facts { grid-template-columns: 1fr 1fr; } }
   .facts li { padding: 16px 0; border-top: 1px solid var(--line); }
-  .facts li:first-child { border-top: 0; padding-top: 0; }
   .facts span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
   .facts .muted { font-size: 14px; }
   .facts .icpc-src { margin-left: 8px; font-size: 12px; color: var(--muted); text-decoration: none; white-space: nowrap; }
